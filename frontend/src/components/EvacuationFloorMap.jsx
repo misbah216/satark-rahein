@@ -62,6 +62,7 @@ function MapHotspot({ spot, onSelect }) {
       onClick={activate}
       onKeyDown={handleKeyDown}
     >
+      <circle cx={spot.x} cy={spot.y} r="36" className="evac-map-hotspot__hit-area" />
       <circle cx={spot.x} cy={spot.y} r="17" className="evac-map-hotspot__circle" />
       <text x={spot.x} y={spot.y + 5} textAnchor="middle" className="evac-map-hotspot__icon">{spot.icon}</text>
       <title>{spot.label}</title>

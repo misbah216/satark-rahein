@@ -895,7 +895,7 @@ export default function GoBag3DModal({ user, onClose, onUserUpdate }) {
             </div>
             <div className="go-bag-viewport" ref={viewportRef} />
             {graphicsError && <p className="go-bag-graphics-error" role="status">{graphicsError} You can still build and evaluate your kit from the checklist.</p>}
-            <p className="go-bag-stage-hint">🖱️ Drag 3D items into the backpack • Click an item to pack • Drag empty space to rotate</p>
+            <p className="go-bag-stage-hint">🖱️ Drag or click items to pack • Drag empty space to rotate</p>
           </section>
 
           <aside className="go-bag-control-card">

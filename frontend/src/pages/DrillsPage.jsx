@@ -242,10 +242,10 @@ export default function DrillsPage() {
   };
 
   return (
-    <div style={{ maxWidth: '960px', margin: '30px auto', padding: '0 20px', fontFamily: 'inherit', color: '#F1F7D4' }}>
+    <div className="drills-page" style={{ width: '100%', maxWidth: '960px', boxSizing: 'border-box', margin: '30px auto', padding: '0 clamp(14px, 4vw, 20px) 100px', fontFamily: 'inherit', color: '#F1F7D4' }}>
       
       {/* Top Header Bar */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
+      <div className="drills-page__header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', marginBottom: '24px' }}>
         <button
           onClick={() => navigate('/dashboard')}
           style={{
@@ -273,7 +273,7 @@ export default function DrillsPage() {
 
       {/* Main Title Header */}
       <div style={{ textAlign: 'center', marginBottom: '32px' }}>
-        <h1 style={{ fontSize: '32px', fontWeight: '800', color: '#F1F7D4', margin: 0 }}>
+        <h1 className="drills-page__title" style={{ fontSize: '32px', fontWeight: '800', color: '#F1F7D4', margin: 0 }}>
           Interactive Evacuation Drills
         </h1>
         <p style={{ color: '#d5dde8', fontSize: '15px', marginTop: '8px' }}>
@@ -284,7 +284,7 @@ export default function DrillsPage() {
       <EvacuationFloorMap />
 
       {/* Category Filter Pills */}
-      <div style={{ display: 'flex', gap: '10px', justifyContent: 'center', flexWrap: 'wrap', marginBottom: '32px' }}>
+      <div className="drills-page__filters" style={{ display: 'flex', gap: '10px', justifyContent: 'center', flexWrap: 'wrap', marginBottom: '32px' }}>
         {['ALL', 'Fire Safety', 'Earthquake Safety'].map((cat) => {
           const isActive = selectedCategory === cat;
           return (
@@ -311,7 +311,7 @@ export default function DrillsPage() {
 
       {/* Drills Cards Grid */}
       {!drillSummary && (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '24px', marginBottom: '40px' }}>
+        <div className="drills-page__grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))', gap: '24px', marginBottom: '40px' }}>
           {filteredDrills.map((drill) => (
             <div
               key={drill.id}

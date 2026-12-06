@@ -1123,6 +1123,30 @@ const RUNNER_3D_HTML = `
       border-radius: 10px; font-weight: 800; font-size: 14px; cursor: pointer;
       box-shadow: 0 0 20px rgba(232, 201, 115, 0.4);
     }
+
+    @media (max-width: 600px) {
+      .hud-top {
+        top: 8px; left: 8px; right: 8px; flex-wrap: wrap;
+      }
+      .hud-pill {
+        width: 100%; justify-content: space-between; gap: 6px; padding: 8px 10px;
+      }
+      .hud-val { font-size: 10px; }
+      .protocol-tip {
+        top: 62px; left: 12px; width: calc(100% - 24px); padding: 8px 10px;
+        font-size: 10px; line-height: 1.35; transform: none;
+      }
+      .touch-controls {
+        bottom: 8px; left: 8px; right: 8px; gap: 6px;
+      }
+      .touch-controls > div { gap: 6px !important; }
+      .touch-btn { width: 44px; height: 44px; }
+      .action-btn { min-height: 44px; height: auto; padding: 0 10px; font-size: 11px; }
+      .checkpoint-modal, .game-modal { padding: 12px; }
+      .checkpoint-box { padding: 18px; }
+      .learning-card { max-width: 100%; }
+      .replay-btn { width: 100%; }
+    }
   </style>
 </head>
 <body>
@@ -1787,11 +1811,11 @@ export default function GamesPage() {
   };
 
   return (
-    <div style={{ minHeight: '100vh', background: THEME.canvasBg, padding: '30px 24px 80px 24px', color: '#F1F7D4', fontFamily: 'inherit' }}>
-      <div style={{ maxWidth: '1060px', margin: '0 auto' }}>
+    <div className="games-page" style={{ minHeight: '100vh', width: '100%', boxSizing: 'border-box', background: THEME.canvasBg, padding: 'clamp(18px, 3vw, 30px) clamp(14px, 2.5vw, 24px) 90px', color: '#F1F7D4', fontFamily: 'inherit' }}>
+      <div className="games-page__content" style={{ width: '100%', maxWidth: '1060px', minWidth: 0, margin: '0 auto' }}>
         
         {/* Navigation Header */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '28px' }}>
+        <div className="games-page__header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', marginBottom: '28px' }}>
           <button
             onClick={() => (activeView !== 'DIRECTORY' ? setActiveView('DIRECTORY') : navigate('/dashboard'))}
             style={{
@@ -1817,7 +1841,7 @@ export default function GamesPage() {
         {activeView === 'DIRECTORY' && (
           <div>
             <div style={{ textAlign: 'center', marginBottom: '36px' }}>
-              <h1 style={{ fontSize: '32px', fontWeight: '800', color: '#F1F7D4', margin: '0 0 8px 0' }}>
+              <h1 className="games-page__title" style={{ fontSize: '32px', fontWeight: '800', color: '#F1F7D4', margin: '0 0 8px 0' }}>
                 Disaster Preparedness Games
               </h1>
               <p style={{ color: '#d5dde8', fontSize: '15px', margin: 0 }}>
@@ -1825,7 +1849,7 @@ export default function GamesPage() {
               </p>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '24px' }}>
+            <div className="games-card-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))', gap: '24px' }}>
               
               {/* Card 1: 3D Evacuation Runner */}
               <div style={{
@@ -2002,9 +2026,9 @@ export default function GamesPage() {
 
         {/* VIEW 2: 3D RUNNER */}
         {activeView === 'RUNNER_3D' && (
-          <div style={{
+          <div className="games-runner-container" style={{
             width: '100%',
-            height: '660px',
+            height: 'min(660px, calc(100dvh - 120px))',
             borderRadius: '24px',
             overflow: 'hidden',
             border: `2px solid ${THEME.cardBorder}`,
@@ -2036,7 +2060,7 @@ export default function GamesPage() {
                     {feedback.isCorrect ? '✓ Correct Choice!' : '✗ Dangerous Action!'} {feedback.reason}
                   </div>
                 )}
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+                <div className="games-reflex-options" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 240px), 1fr))', gap: '16px' }}>
                   <button disabled={!!feedback} onClick={() => handleDecision2D(true)} style={{ padding: '18px', borderRadius: '12px', border: 'none', background: '#1b644d', color: '#ffffff', fontWeight: '800', cursor: 'pointer', fontSize: '15px' }}>
                     🛡️ SAFE ACTION
                   </button>
@@ -2050,7 +2074,7 @@ export default function GamesPage() {
                 <div style={{ fontSize: '48px', marginBottom: '12px' }}>{lives2D > 0 ? '🎖️' : '🚨'}</div>
                 <h2 style={{ fontSize: '28px', color: '#1e293b', margin: 0, fontWeight: '800' }}>Reflex Drill Finished!</h2>
                 <p style={{ color: '#475569', fontSize: '14.5px', margin: '8px 0 20px 0' }}>Final Score: <strong>{score2D} pts</strong></p>
-                <div style={{ display: 'flex', gap: '12px', justifyContent: 'center' }}>
+                <div className="games-result-actions" style={{ display: 'flex', gap: '12px', justifyContent: 'center' }}>
                   <button onClick={startReflexGame} style={{ padding: '10px 24px', background: '#1b644d', color: '#fff', border: 'none', borderRadius: '10px', fontWeight: '800', cursor: 'pointer' }}>
                     Play Again
                   </button>

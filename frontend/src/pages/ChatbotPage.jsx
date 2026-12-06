@@ -70,10 +70,10 @@ const THEME = {
 };
 
 return (
-  <div style={{ maxWidth: '860px', margin: '30px auto', padding: '0 20px', fontFamily: 'inherit', color: '#F1F7D4' }}>
+  <div className="chat-page" style={{ width: '100%', maxWidth: '860px', boxSizing: 'border-box', margin: '30px auto', padding: '0 clamp(14px, 4vw, 20px) 100px', fontFamily: 'inherit', color: '#F1F7D4' }}>
     
     {/* Top Header */}
-    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '22px' }}>
+    <div className="chat-page__header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', marginBottom: '22px' }}>
       <button
         onClick={() => navigate('/dashboard')}
         style={{
@@ -100,7 +100,7 @@ return (
     </div>
 
     {/* Main Chat Box */}
-    <div style={{
+    <div className="chat-page__panel" style={{
       backgroundColor: '#e5e1f0',
       border: `2px solid #9e92bc`,
       boxShadow: `0 12px 32px -8px rgba(0, 0, 0, 0.3)`,
@@ -112,7 +112,7 @@ return (
     }}>
       
       {/* Chat History */}
-      <div style={{ flex: 1, padding: '24px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '16px' }}>
+      <div className="chat-page__history" style={{ flex: 1, minHeight: 0, padding: '24px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '16px' }}>
         {messages.map((m, idx) => {
           const isBot = m.sender === 'bot';
           return (
@@ -127,7 +127,7 @@ return (
               }}
             >
               {isBot && (
-                <div style={{
+                <div className="chat-page__prompts" style={{
                   width: '34px',
                   height: '34px',
                   borderRadius: '10px',
@@ -163,7 +163,7 @@ return (
 
         {loading && (
           <div style={{ alignSelf: 'flex-start', display: 'flex', gap: '10px', alignItems: 'center' }}>
-            <div style={{
+            <div className="chat-page__input" style={{
               width: '34px',
               height: '34px',
               borderRadius: '10px',
@@ -234,6 +234,7 @@ return (
         gap: '12px' 
       }}>
         <input
+          className="chat-page__text-input"
           type="text"
           placeholder="Ask anything about earthquake, fire, flood, or helpline numbers..."
           value={input}
@@ -253,6 +254,7 @@ return (
           }}
         />
         <button
+          className="chat-page__send"
           onClick={() => handleSend()}
           disabled={!input.trim() || loading}
           style={{

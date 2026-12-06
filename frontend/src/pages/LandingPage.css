@@ -4,7 +4,8 @@
 
 .landing-container {
   min-height: 100vh;
-  width: 100vw;
+  width: 100%;
+  max-width: 100vw;
   background: radial-gradient(circle at 50% 45%, #242938 0%, #151821 100%);
   display: flex;
   flex-direction: column;
@@ -15,6 +16,32 @@
   box-sizing: border-box;
   padding: 30px 24px 50px 24px;
   font-family: inherit;
+}
+
+@media (max-width: 600px) {
+  .landing-container {
+    min-height: 100svh;
+    padding: 22px 16px 36px;
+  }
+
+  .landing-big-hindi-title {
+    font-size: clamp(52px, 15vw, 72px);
+  }
+
+  .landing-sub-tagline {
+    margin: 14px 0 26px;
+  }
+
+  .landing-cta-group {
+    width: 100%;
+  }
+
+  .landing-btn-primary,
+  .landing-btn-secondary {
+    width: 100%;
+    min-height: 48px;
+    padding: 13px 20px;
+  }
 }
 
 /* Subtle background grid */

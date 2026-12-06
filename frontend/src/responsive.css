@@ -1,0 +1,240 @@
+@media (max-width: 767px) {
+  .admin-page {
+    padding-right: 14px !important;
+    padding-left: 14px !important;
+  }
+
+  .admin-page__content {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .admin-page__header {
+    align-items: stretch !important;
+  }
+
+  .admin-page__header > div:first-child,
+  .admin-page__location-card {
+    min-width: 0;
+    flex: 1 1 100%;
+  }
+
+  .admin-page__location-card {
+    padding: 14px !important;
+  }
+
+  .admin-page__location {
+    width: 100%;
+  }
+
+  .admin-page__title,
+  .drills-page__title,
+  .quiz-page__title,
+  .games-page__title {
+    font-size: clamp(24px, 7vw, 32px) !important;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+
+  .admin-rollcall-stats,
+  .admin-champions-grid,
+  .admin-stats-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)) !important;
+  }
+
+  .admin-actions-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .admin-actions-grid > div {
+    min-width: 0;
+    padding: 20px !important;
+  }
+
+  .admin-form-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .drills-page,
+  .quiz-page,
+  .chat-page {
+    margin-top: 20px !important;
+  }
+
+  .drills-page__header,
+  .chat-page__header {
+    flex-wrap: wrap;
+    align-items: flex-start !important;
+  }
+
+  .drills-page__header > span,
+  .chat-page__header > span {
+    max-width: 100%;
+    white-space: normal;
+  }
+
+  .quiz-page__heading {
+    margin-bottom: 24px !important;
+  }
+
+  .quiz-page__card {
+    padding: 24px 20px !important;
+  }
+
+  .quiz-page__question-meta {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .quiz-page__navigation,
+  .quiz-page__result-actions,
+  .games-result-actions {
+    flex-wrap: wrap;
+  }
+
+  .quiz-page__navigation button,
+  .quiz-page__result-actions button,
+  .games-result-actions button {
+    flex: 1 1 130px;
+    min-height: 44px;
+  }
+
+  .chat-page__panel {
+    height: min(620px, calc(100dvh - 170px)) !important;
+    min-height: 420px;
+    border-radius: 18px !important;
+  }
+
+  .chat-page__history {
+    padding: 16px !important;
+  }
+
+  .chat-page__prompts {
+    padding-right: 12px !important;
+    padding-left: 12px !important;
+  }
+
+  .chat-page__input {
+    flex-wrap: wrap;
+    gap: 8px !important;
+    padding: 12px !important;
+  }
+
+  .chat-page__text-input {
+    width: 100%;
+    min-width: 0;
+    flex: 1 1 100%;
+  }
+
+  .chat-page__send {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 16px !important;
+  }
+
+  .games-page__header {
+    flex-wrap: wrap;
+    align-items: flex-start !important;
+  }
+
+  .games-page__header > span {
+    white-space: normal;
+  }
+
+  .games-card-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .games-card-grid > div {
+    min-width: 0;
+    padding: 22px !important;
+  }
+
+  .games-runner-container {
+    min-height: 440px;
+    height: min(660px, calc(100dvh - 140px)) !important;
+  }
+
+  .evac-runner {
+    height: min(620px, calc(100dvh - 120px)) !important;
+    min-height: 480px;
+  }
+
+  .evac-runner__hud {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .evac-runner__hud-pills {
+    max-width: calc(100% - 76px);
+    flex-wrap: wrap;
+    gap: 6px !important;
+    padding: 8px !important;
+  }
+
+  .evac-runner__hud-pills span {
+    font-size: 10px !important;
+  }
+
+  .evac-runner__advisory {
+    right: 10px;
+    bottom: 125px !important;
+    left: 10px !important;
+    width: auto;
+    padding: 8px 12px !important;
+    font-size: 11px !important;
+    line-height: 1.4;
+    text-align: center;
+    white-space: normal !important;
+    transform: none !important;
+  }
+
+  .evac-runner__controls {
+    right: 8px !important;
+    bottom: 8px !important;
+    left: 8px !important;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .evac-runner__controls > div {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .admin-safety-table-wrap,
+  .history-table-wrapper,
+  .evac-map-scroll {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+@media (max-width: 480px) {
+  .admin-page__title {
+    font-size: 25px !important;
+  }
+
+  .admin-actions-grid > div {
+    border-radius: 18px !important;
+  }
+
+  .games-page__header > button,
+  .drills-page__header > button {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .evac-map-card {
+    padding: 16px 12px;
+  }
+
+  .safety-certificate-modal__actions {
+    flex-wrap: wrap;
+  }
+
+  .safety-certificate-modal__actions button {
+    flex: 1 1 130px;
+  }
+}

@@ -40,7 +40,7 @@ export default function LandingPage() {
             className="landing-btn-primary"
             onClick={() => navigate(token ? '/dashboard' : '/auth')}
           >
-            {token ? 'Dashboard me jayein →' : 'Enter platform →'}
+            {token ? "Let's Go →" : 'Enter platform →'}
           </button>
 
          

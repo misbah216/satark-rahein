@@ -383,13 +383,13 @@ export default function EvacRunner3D({ onGameOver, onExit }) {
   };
 
   return (
-    <div style={{ position: 'relative', width: '100%', height: '620px', borderRadius: '24px', overflow: 'hidden', border: '2px solid #10b981', boxShadow: '0 0 30px rgba(16, 185, 129, 0.3)' }}>
+    <div className="evac-runner" style={{ position: 'relative', width: '100%', height: '620px', borderRadius: '24px', overflow: 'hidden', border: '2px solid #10b981', boxShadow: '0 0 30px rgba(16, 185, 129, 0.3)' }}>
       {/* 3D Canvas Mounting Point */}
       <div ref={mountRef} style={{ width: '100%', height: '100%', background: '#060913' }} />
 
       {/* Top HUD Bar */}
-      <div style={{ position: 'absolute', top: 16, left: 16, right: 16, display: 'flex', justifyContent: 'space-between', alignItems: 'center', pointerEvents: 'none' }}>
-        <div style={{ background: 'rgba(13, 20, 38, 0.85)', backdropFilter: 'blur(8px)', border: '1px solid rgba(16, 185, 129, 0.4)', borderRadius: '12px', padding: '8px 16px', display: 'flex', gap: '16px', alignItems: 'center' }}>
+      <div className="evac-runner__hud" style={{ position: 'absolute', top: 16, left: 16, right: 16, display: 'flex', justifyContent: 'space-between', alignItems: 'center', pointerEvents: 'none' }}>
+        <div className="evac-runner__hud-pills" style={{ background: 'rgba(13, 20, 38, 0.85)', backdropFilter: 'blur(8px)', border: '1px solid rgba(16, 185, 129, 0.4)', borderRadius: '12px', padding: '8px 16px', display: 'flex', gap: '16px', alignItems: 'center' }}>
           <span style={{ fontSize: '13px', color: '#10b981', fontWeight: '800' }}>
             🏃 DISTANCE: {distance}m / 450m
           </span>
@@ -410,12 +410,12 @@ export default function EvacRunner3D({ onGameOver, onExit }) {
       </div>
 
       {/* Real-time Protocol Advisory Banner */}
-      <div style={{ position: 'absolute', bottom: 85, left: '50%', transform: 'translateX(-50%)', background: 'rgba(10, 16, 32, 0.85)', border: '1px solid rgba(255, 255, 255, 0.15)', borderRadius: '30px', padding: '8px 24px', color: '#e2e8f0', fontSize: '13px', fontWeight: '600', pointerEvents: 'none', whiteSpace: 'nowrap' }}>
+      <div className="evac-runner__advisory" style={{ position: 'absolute', bottom: 85, left: '50%', transform: 'translateX(-50%)', background: 'rgba(10, 16, 32, 0.85)', border: '1px solid rgba(255, 255, 255, 0.15)', borderRadius: '30px', padding: '8px 24px', color: '#e2e8f0', fontSize: '13px', fontWeight: '600', pointerEvents: 'none', whiteSpace: 'nowrap' }}>
         📢 {activeAdvisory}
       </div>
 
       {/* Mobile / Screen Touch Arrow Controls */}
-      <div style={{ position: 'absolute', bottom: 18, left: 16, right: 16, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+      <div className="evac-runner__controls" style={{ position: 'absolute', bottom: 18, left: 16, right: 16, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <div style={{ display: 'flex', gap: '8px' }}>
           <button onClick={triggerLeft} style={{ width: '48px', height: '48px', borderRadius: '12px', background: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.2)', color: '#fff', fontSize: '18px', fontWeight: '800', cursor: 'pointer' }}>◀</button>
           <button onClick={triggerRight} style={{ width: '48px', height: '48px', borderRadius: '12px', background: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.2)', color: '#fff', fontSize: '18px', fontWeight: '800', cursor: 'pointer' }}>▶</button>

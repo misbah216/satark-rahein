@@ -274,7 +274,7 @@ export default function Dashboard() {
 
       {/* Live Campus Notice (Light Box) */}
       {broadcast && broadcast.message && (
-        <div style={{
+        <div className="institute-notice" style={{
           backgroundColor: '#F1F7D4',
           border: '2px solid #6EADBC',
           borderRadius: '18px',
@@ -287,9 +287,9 @@ export default function Dashboard() {
           boxShadow: '0 8px 24px -5px rgba(0,0,0,0.3)',
           color: '#262137',
         }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+          <div className="institute-notice__body" style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
             <span style={{ fontSize: '26px' }}>📢</span>
-            <div>
+            <div className="institute-notice__copy">
               <strong style={{ color: '#262137', fontSize: '14px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
                 INSTITUTE NOTICE: {broadcast.title}
               </strong>
@@ -298,7 +298,7 @@ export default function Dashboard() {
               </p>
             </div>
           </div>
-          <span style={{ fontSize: '11px', color: '#255d69', fontWeight: '800', background: 'rgba(110,173,188,0.25)', padding: '5px 12px', borderRadius: '20px', whiteSpace: 'nowrap' }}>
+          <span className="institute-notice__status" style={{ fontSize: '11px', color: '#255d69', fontWeight: '800', background: 'rgba(110,173,188,0.25)', padding: '5px 12px', borderRadius: '20px', whiteSpace: 'nowrap' }}>
             LIVE NOTICE
           </span>
         </div>

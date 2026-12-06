@@ -169,7 +169,7 @@ export default function AdminDashboard() {
   };
 
   return (
-    <div style={{
+    <div className="admin-page" style={{
       minHeight: '100vh',
       background: ADMIN_THEME.canvasBg,
       padding: '30px 24px 80px 24px',
@@ -177,10 +177,10 @@ export default function AdminDashboard() {
       fontFamily: 'inherit',
     }}>
       <style>{'@keyframes safety-admin-pulse { 50% { box-shadow: 0 0 0 6px rgba(185, 28, 28, 0.16); } }'}</style>
-      <div style={{ maxWidth: '1220px', margin: '0 auto' }}>
+      <div className="admin-page__content" style={{ maxWidth: '1220px', margin: '0 auto' }}>
         
         {/* Header Bar */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '28px', flexWrap: 'wrap', gap: '14px' }}>
+        <div className="admin-page__header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '28px', flexWrap: 'wrap', gap: '14px' }}>
           <div>
             <button
               onClick={() => navigate('/dashboard')}
@@ -198,7 +198,7 @@ export default function AdminDashboard() {
             >
               ← Back to Student View
             </button>
-            <h1 style={{ fontSize: '32px', fontWeight: '800', color: '#F1F7D4', margin: '0 0 6px 0' }}>
+            <h1 className="admin-page__title" style={{ fontSize: '32px', fontWeight: '800', color: '#F1F7D4', margin: '0 0 6px 0' }}>
               Campus Safety Control & Admin Portal
             </h1>
             <p style={{ color: '#d5dde8', fontSize: '14px', margin: 0 }}>
@@ -206,7 +206,7 @@ export default function AdminDashboard() {
             </p>
           </div>
 
-          <div style={{
+          <div className="admin-page__location-card" style={{
             background: '#f8fafc',
             border: '2px solid #cbd5e1',
             borderRadius: '16px',
@@ -218,6 +218,7 @@ export default function AdminDashboard() {
               📍 Institute Location Preset
             </span>
             <select
+              className="admin-page__location"
               defaultValue="Uttarakhand / Hilly (Zone V)"
               style={{
                 padding: '8px 12px',
@@ -262,7 +263,7 @@ export default function AdminDashboard() {
             </button>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px', marginBottom: '18px' }}>
+          <div className="admin-rollcall-stats" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px', marginBottom: '18px' }}>
             {[
               { label: 'Total Registered', value: safetyStatus.counts.totalRegistered, bg: '#f8fafc', color: '#255d69' },
               { label: 'Safe Checked-In', value: safetyStatus.counts.safeCheckedIn, bg: '#def2e5', color: '#1b644d' },
@@ -291,7 +292,7 @@ export default function AdminDashboard() {
             </p>
           )}
 
-          <div style={{ overflowX: 'auto', background: '#f8fafc', border: '1.5px solid #cbd5e1', borderRadius: '12px' }}>
+          <div className="admin-safety-table-wrap" style={{ overflowX: 'auto', background: '#f8fafc', border: '1.5px solid #cbd5e1', borderRadius: '12px' }}>
             <table style={{ width: '100%', minWidth: '760px', borderCollapse: 'collapse', textAlign: 'left', fontSize: '13px', color: '#1e293b' }}>
               <thead>
                 <tr style={{ color: '#64748b', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
@@ -347,7 +348,7 @@ export default function AdminDashboard() {
               No student scores are available yet.
             </p>
           ) : (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '12px' }}>
+            <div className="admin-champions-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '12px' }}>
               {champions.slice(0, 3).map((champion, index) => (
                 <div key={champion.id || `${champion.fullName}-${index}`} style={{
                   display: 'flex',
@@ -415,7 +416,7 @@ export default function AdminDashboard() {
         </div>
 
         {/* 4 Light Pastel Stat Boxes with Dark Text */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '20px', marginBottom: '32px' }}>
+        <div className="admin-stats-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '20px', marginBottom: '32px' }}>
           
           {/* Stat 1: Ocean Blue Pastel */}
           <div style={{
@@ -491,7 +492,7 @@ export default function AdminDashboard() {
         </div>
 
         {/* 2 Big Admin Action Panels */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(460px, 1fr))', gap: '24px' }}>
+        <div className="admin-actions-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 460px), 1fr))', gap: '24px' }}>
           
           {/* Action 1: Emergency Alert Dispatcher */}
           <div style={{
@@ -583,7 +584,7 @@ export default function AdminDashboard() {
             )}
 
             <form onSubmit={handleAddQuestion} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+              <div className="admin-form-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '10px' }}>
                 <select
                   value={drillCategory}
                   onChange={(e) => setDrillCategory(e.target.value)}
@@ -614,7 +615,7 @@ export default function AdminDashboard() {
                 required
               />
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+              <div className="admin-form-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '10px' }}>
                 <input
                   type="text"
                   placeholder="Correct Safe Option A"

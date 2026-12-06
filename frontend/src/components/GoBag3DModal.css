@@ -55,9 +55,9 @@
 
 .go-bag-close {
   display: grid;
-  width: 38px;
-  height: 38px;
-  flex: 0 0 38px;
+  width: 44px;
+  min-height: 44px;
+  flex: 0 0 44px;
   place-items: center;
   border: 1px solid rgba(203, 213, 225, 0.45);
   border-radius: 10px;
@@ -267,7 +267,7 @@
 }
 
 .go-bag-start {
-  min-height: 36px;
+  min-height: 44px;
   flex: 0 0 auto;
   padding: 7px 10px;
   border: 1px solid #1b644d;
@@ -625,6 +625,23 @@
   }
 }
 
+@media (max-width: 767px) {
+  .go-bag-workspace {
+    overflow-y: auto;
+  }
+
+  .go-bag-control-card {
+    max-height: 55vh;
+    flex: 0 0 auto;
+    overflow-y: auto;
+  }
+
+  .go-bag-item-list {
+    max-height: none;
+    overflow: visible;
+  }
+}
+
 @media (max-width: 560px) {
   .go-bag-modal {
     padding: 6px;
@@ -650,9 +667,9 @@
   }
 
   .go-bag-close {
-    width: 34px;
-    height: 34px;
-    flex-basis: 34px;
+    width: 44px;
+    min-height: 44px;
+    flex-basis: 44px;
   }
 
   .go-bag-workspace {
@@ -661,8 +678,8 @@
   }
 
   .go-bag-stage-card {
-    min-height: 300px;
-    flex-basis: 300px;
+    min-height: 280px;
+    flex-basis: 280px;
   }
 
   .go-bag-stage-hud {
@@ -687,8 +704,12 @@
 
   .go-bag-stage-hint {
     bottom: 7px;
+    box-sizing: border-box;
+    width: calc(100% - 18px);
     max-width: calc(100% - 18px);
     font-size: 9px;
+    line-height: 1.35;
+    white-space: normal;
   }
 
   .go-bag-graphics-error {
@@ -718,9 +739,6 @@
     flex-direction: column;
   }
 
-  .go-bag-item-list {
-    max-height: 270px;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

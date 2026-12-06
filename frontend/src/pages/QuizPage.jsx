@@ -121,7 +121,7 @@ const THEME = {
 };
 
 return (
-  <div style={{ maxWidth: '860px', margin: '30px auto', padding: '0 20px', fontFamily: 'inherit', color: '#F1F7D4' }}>
+  <div className="quiz-page" style={{ width: '100%', maxWidth: '860px', boxSizing: 'border-box', margin: '30px auto', padding: '0 clamp(14px, 4vw, 20px) 100px', fontFamily: 'inherit', color: '#F1F7D4' }}>
     
     {/* Back Button */}
     <div style={{ marginBottom: '24px' }}>
@@ -148,8 +148,8 @@ return (
     </div>
 
     {/* Header */}
-    <div style={{ textAlign: 'center', marginBottom: '32px' }}>
-      <h1 style={{ fontSize: '32px', fontWeight: '800', color: '#F1F7D4', margin: 0 }}>
+    <div className="quiz-page__heading" style={{ textAlign: 'center', marginBottom: '32px' }}>
+      <h1 className="quiz-page__title" style={{ fontSize: '32px', fontWeight: '800', color: '#F1F7D4', margin: 0 }}>
         Preparedness Quizzes
       </h1>
       <p style={{ color: '#d5dde8', fontSize: '15px', marginTop: '8px' }}>
@@ -158,7 +158,7 @@ return (
     </div>
 
     {/* Category Pills */}
-    <div style={{ display: 'flex', gap: '10px', justifyContent: 'center', flexWrap: 'wrap', marginBottom: '32px' }}>
+    <div className="quiz-page__categories" style={{ display: 'flex', gap: '10px', justifyContent: 'center', flexWrap: 'wrap', marginBottom: '32px' }}>
       {CATEGORIES.map((cat) => {
         const isActive = selectedCategory === cat;
         return (
@@ -196,7 +196,7 @@ return (
       <div style={{ textAlign: 'center', padding: '50px 0', color: '#d5dde8', fontWeight: '600' }}>No drill questions available for this module.</div>
     ) : !result ? (
       /* Active Quiz Screen */
-      <div style={{
+      <div className="quiz-page__card" style={{
         backgroundColor: '#def2e5',
         border: '2px solid #9FCBAD',
         boxShadow: '0 12px 32px -8px rgba(0, 0, 0, 0.3)',
@@ -204,7 +204,7 @@ return (
         padding: '34px 32px',
         color: '#1e293b',
       }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '18px', color: '#475569', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: '700' }}>
+        <div className="quiz-page__question-meta" style={{ display: 'flex', justifyContent: 'space-between', gap: '10px', marginBottom: '18px', color: '#475569', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: '700' }}>
           <span>Question {currentIndex + 1} of {questions.length}</span>
           <span style={{ color: '#1b644d', fontWeight: '800' }}>Difficulty: {currentQ.difficulty}</span>
         </div>
@@ -260,7 +260,7 @@ return (
         </div>
 
         {/* Navigation */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '32px', paddingTop: '20px', borderTop: '1.5px solid rgba(27, 100, 77, 0.15)' }}>
+        <div className="quiz-page__navigation" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', marginTop: '32px', paddingTop: '20px', borderTop: '1.5px solid rgba(27, 100, 77, 0.15)' }}>
           <button
             onClick={handlePrev}
             disabled={currentIndex === 0}
@@ -318,7 +318,7 @@ return (
       </div>
     ) : (
       /* Results View */
-      <div style={{
+      <div className="quiz-page__card quiz-page__results" style={{
         backgroundColor: '#def2e5',
         border: '2px solid #9FCBAD',
         boxShadow: '0 12px 32px -8px rgba(0, 0, 0, 0.3)',
@@ -334,7 +334,7 @@ return (
           <p style={{ color: '#1b644d', fontWeight: '800', fontSize: '15px', marginTop: '4px' }}>
             +{result.earnedPoints} Points Earned • Total Points: {result.totalScore}
           </p>
-          <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', marginTop: '18px' }}>
+          <div className="quiz-page__result-actions" style={{ display: 'flex', gap: '12px', justifyContent: 'center', marginTop: '18px' }}>
             <button
               onClick={() => loadCategoryQuestions(selectedCategory)}
               style={{
