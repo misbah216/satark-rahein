@@ -21,6 +21,15 @@ const userSchema = new mongoose.Schema(
       type: Number,
       default: 0,
     },
+    streakCount: {
+      type: Number,
+      default: 1,
+      min: 1,
+    },
+    lastActiveDate: {
+      type: String,
+      default: '',
+    },
     quizHistory: [
       {
         category: {

@@ -35,6 +35,15 @@ export default function AdminDashboard() {
   const [drillOptionA, setDrillOptionA] = useState('');
   const [drillOptionB, setDrillOptionB] = useState('');
   const [questionSuccess, setQuestionSuccess] = useState(false);
+  const [safetyStatus, setSafetyStatus] = useState({
+    counts: { totalRegistered: 0, safeCheckedIn: 0, sosActive: 0, unaccounted: 0 },
+    checkIns: [],
+  });
+  const [safetyError, setSafetyError] = useState('');
+  const [resettingRollCall, setResettingRollCall] = useState(false);
+  const [champions, setChampions] = useState([]);
+  const [championsError, setChampionsError] = useState('');
+  const [championsLoading, setChampionsLoading] = useState(true);
 
   useEffect(() => {
     async function fetchStats() {
@@ -52,13 +61,84 @@ export default function AdminDashboard() {
     fetchStats();
   }, []);
 
+  useEffect(() => {
+    let active = true;
+    const fetchSafetyStatus = async () => {
+      try {
+        const status = await api.getLiveSafetyStatus();
+        if (active) {
+          setSafetyStatus(status);
+          setSafetyError('');
+        }
+      } catch (err) {
+        if (active) setSafetyError(err.message || 'Live roll-call is currently unavailable.');
+      }
+    };
+
+    fetchSafetyStatus();
+    const refreshTimer = window.setInterval(fetchSafetyStatus, 15000);
+    return () => {
+      active = false;
+      window.clearInterval(refreshTimer);
+    };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    const refreshChampions = () => {
+      setChampionsLoading(true);
+      api.getLeaderboard()
+        .then((response) => {
+          if (active) {
+            setChampions(response.leaderboard || []);
+            setChampionsError('');
+          }
+        })
+        .catch((err) => {
+          if (active) setChampionsError(err.message || 'Safety champions are currently unavailable.');
+        })
+        .finally(() => {
+          if (active) setChampionsLoading(false);
+        });
+    };
+
+    refreshChampions();
+    const refreshTimer = window.setInterval(refreshChampions, 30000);
+    return () => {
+      active = false;
+      window.clearInterval(refreshTimer);
+    };
+  }, []);
+
+  const handleResetRollCall = async () => {
+    if (!window.confirm('Reset all campus safety check-ins? This cannot be undone.')) return;
+    setResettingRollCall(true);
+    setSafetyError('');
+    try {
+      await api.resetSafetyCheckIns();
+      setSafetyStatus({
+        counts: { totalRegistered: safetyStatus.counts.totalRegistered, safeCheckedIn: 0, sosActive: 0, unaccounted: safetyStatus.counts.totalRegistered },
+        checkIns: [],
+      });
+      try {
+        const status = await api.getLiveSafetyStatus();
+        setSafetyStatus(status);
+      } catch (err) {
+        setSafetyError(`Roll-call was reset, but live status could not refresh: ${err.message}`);
+      }
+    } catch (err) {
+      setSafetyError(err.message || 'Unable to reset the campus roll-call.');
+    } finally {
+      setResettingRollCall(false);
+    }
+  };
+
   const handleSendBroadcast = async (e) => {
     e.preventDefault();
     if (!broadcastTitle.trim() || !broadcastMsg.trim()) return;
     setSendingAlert(true);
     setAlertSuccess(null);
 
-    const token = localStorage.getItem('sr_token');
     const payload = {
       title: broadcastTitle,
       message: broadcastMsg,
@@ -66,19 +146,7 @@ export default function AdminDashboard() {
     };
 
     try {
-      if (typeof api.createBroadcast === 'function') {
-        await api.createBroadcast(payload);
-      } else {
-        // Direct safe fetch call to avoid missing import crash
-        await fetch('http://localhost:5000/api/broadcast', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            ...(token ? { Authorization: `Bearer ${token}` } : {}),
-          },
-          body: JSON.stringify(payload),
-        });
-      }
+      await api.sendCampusBroadcast(payload);
       setAlertSuccess('Emergency Broadcast Dispatched successfully to all active dashboards!');
       setBroadcastTitle('');
       setBroadcastMsg('');
@@ -108,6 +176,7 @@ export default function AdminDashboard() {
       color: '#F1F7D4',
       fontFamily: 'inherit',
     }}>
+      <style>{'@keyframes safety-admin-pulse { 50% { box-shadow: 0 0 0 6px rgba(185, 28, 28, 0.16); } }'}</style>
       <div style={{ maxWidth: '1220px', margin: '0 auto' }}>
         
         {/* Header Bar */}
@@ -168,6 +237,140 @@ export default function AdminDashboard() {
             </select>
           </div>
         </div>
+
+        <section style={{
+          background: '#edf3f7',
+          border: '2px solid #cbd5e1',
+          borderRadius: '22px',
+          padding: '24px',
+          marginBottom: '28px',
+          color: '#1e293b',
+          boxShadow: '0 10px 28px -6px rgba(0,0,0,0.25)',
+        }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '14px', flexWrap: 'wrap', marginBottom: '18px' }}>
+            <div>
+              <h2 style={{ margin: 0, fontSize: '22px', color: '#1e293b' }}>Live Campus Roll-Call &amp; SOS Monitor</h2>
+              <p style={{ margin: '5px 0 0', color: '#475569', fontSize: '13px' }}>Live check-in status refreshes every 15 seconds.</p>
+            </div>
+            <button
+              type="button"
+              onClick={handleResetRollCall}
+              disabled={resettingRollCall}
+              style={{ padding: '10px 16px', border: 'none', borderRadius: '9px', background: '#1e293b', color: '#ffffff', fontWeight: '800', cursor: resettingRollCall ? 'wait' : 'pointer', opacity: resettingRollCall ? 0.65 : 1 }}
+            >
+              {resettingRollCall ? 'Resetting...' : 'Reset Roll-Call'}
+            </button>
+          </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px', marginBottom: '18px' }}>
+            {[
+              { label: 'Total Registered', value: safetyStatus.counts.totalRegistered, bg: '#f8fafc', color: '#255d69' },
+              { label: 'Safe Checked-In', value: safetyStatus.counts.safeCheckedIn, bg: '#def2e5', color: '#1b644d' },
+              { label: 'Active SOS Alerts', value: safetyStatus.counts.sosActive, bg: '#fee2e2', color: '#b91c1c', alert: true },
+              { label: 'Unaccounted', value: safetyStatus.counts.unaccounted, bg: '#fef5dc', color: '#8a6518' },
+            ].map((item) => (
+              <div
+                key={item.label}
+                style={{
+                  background: item.bg,
+                  border: `1.5px solid ${item.alert ? '#f87171' : '#cbd5e1'}`,
+                  borderRadius: '14px',
+                  padding: '16px',
+                  animation: item.alert && safetyStatus.counts.sosActive > 0 ? 'safety-admin-pulse 1.5s ease-in-out infinite' : 'none',
+                }}
+              >
+                <span style={{ fontSize: '11px', fontWeight: '800', textTransform: 'uppercase', color: item.color }}>{item.label}</span>
+                <div style={{ marginTop: '5px', fontSize: '30px', lineHeight: 1.1, fontWeight: '800', color: '#1e293b' }}>{item.value}</div>
+              </div>
+            ))}
+          </div>
+
+          {safetyError && (
+            <p role="alert" style={{ color: '#991b1b', background: '#fee2e2', borderRadius: '9px', padding: '10px 12px', fontSize: '13px', fontWeight: '700' }}>
+              Live roll-call issue: {safetyError}
+            </p>
+          )}
+
+          <div style={{ overflowX: 'auto', background: '#f8fafc', border: '1.5px solid #cbd5e1', borderRadius: '12px' }}>
+            <table style={{ width: '100%', minWidth: '760px', borderCollapse: 'collapse', textAlign: 'left', fontSize: '13px', color: '#1e293b' }}>
+              <thead>
+                <tr style={{ color: '#64748b', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                  {['Status', 'Student / Staff', 'ID / Section', 'Location', 'Note', 'Last Updated'].map((heading) => (
+                    <th key={heading} style={{ padding: '12px 14px', borderBottom: '1.5px solid #cbd5e1' }}>{heading}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {safetyStatus.checkIns.length === 0 ? (
+                  <tr><td colSpan="6" style={{ padding: '22px 14px', textAlign: 'center', color: '#64748b' }}>No active check-ins yet.</td></tr>
+                ) : safetyStatus.checkIns.map((checkIn) => (
+                  <tr key={checkIn._id} style={{ background: checkIn.status === 'SOS_HELP' ? '#fff7f7' : '#f8fafc' }}>
+                    <td style={{ padding: '12px 14px', borderBottom: '1px solid #e2e8f0', fontWeight: '800', color: checkIn.status === 'SOS_HELP' ? '#b91c1c' : '#1b644d' }}>
+                      {checkIn.status === 'SOS_HELP' ? '🚨 SOS' : '✓ SAFE'}
+                    </td>
+                    <td style={{ padding: '12px 14px', borderBottom: '1px solid #e2e8f0', fontWeight: '700' }}>{checkIn.fullName}</td>
+                    <td style={{ padding: '12px 14px', borderBottom: '1px solid #e2e8f0' }}>{checkIn.roleField || '—'}</td>
+                    <td style={{ padding: '12px 14px', borderBottom: '1px solid #e2e8f0' }}>{checkIn.location}</td>
+                    <td style={{ padding: '12px 14px', borderBottom: '1px solid #e2e8f0' }}>{checkIn.note || '—'}</td>
+                    <td style={{ padding: '12px 14px', borderBottom: '1px solid #e2e8f0', whiteSpace: 'nowrap' }}>{new Date(checkIn.updatedAt).toLocaleString()}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section style={{
+          background: '#f8fafc',
+          border: '2px solid #cbd5e1',
+          borderRadius: '20px',
+          padding: '22px',
+          marginBottom: '28px',
+          color: '#1e293b',
+          boxShadow: '0 8px 24px -6px rgba(0,0,0,0.22)',
+        }}>
+          <div style={{ marginBottom: '16px' }}>
+            <h2 style={{ margin: 0, fontSize: '20px', fontWeight: '800', color: '#1e293b' }}>🏆 Top Safety Champions</h2>
+            <p style={{ margin: '5px 0 0', color: '#475569', fontSize: '12px' }}>Leading students by readiness points and daily streak.</p>
+          </div>
+          {championsError && (
+            <p role="alert" style={{ background: '#fee2e2', color: '#991b1b', padding: '10px 12px', borderRadius: '9px', fontSize: '12px', fontWeight: '700' }}>
+              {championsError}
+            </p>
+          )}
+          {championsLoading && champions.length === 0 ? (
+            <p style={{ margin: 0, padding: '14px', borderRadius: '10px', background: '#edf3f7', color: '#64748b', fontSize: '13px' }}>
+              Loading student standings…
+            </p>
+          ) : champions.length === 0 ? (
+            <p style={{ margin: 0, padding: '14px', borderRadius: '10px', background: '#edf3f7', color: '#64748b', fontSize: '13px' }}>
+              No student scores are available yet.
+            </p>
+          ) : (
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '12px' }}>
+              {champions.slice(0, 3).map((champion, index) => (
+                <div key={champion.id || `${champion.fullName}-${index}`} style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '12px',
+                  padding: '14px',
+                  border: `1.5px solid ${index === 0 ? '#e8c973' : '#cbd5e1'}`,
+                  borderRadius: '13px',
+                  background: index === 0 ? '#fef5dc' : '#edf3f7',
+                }}>
+                  <span style={{ fontSize: '25px' }}>{['🥇', '🥈', '🥉'][index]}</span>
+                  <div style={{ minWidth: 0 }}>
+                    <strong style={{ display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: '13px', color: '#1e293b' }}>{champion.fullName}</strong>
+                    <span style={{ display: 'block', marginTop: '3px', color: '#64748b', fontSize: '10px' }}>{champion.roleField || 'Student'}</span>
+                    <span style={{ display: 'block', marginTop: '5px', color: '#255d69', fontSize: '11px', fontWeight: '800' }}>
+                      {champion.totalScore} pts · 🔥 {champion.streakCount}d
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
 
         {/* Priority Banner */}
         <div style={{

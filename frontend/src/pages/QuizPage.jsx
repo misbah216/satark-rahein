@@ -89,6 +89,18 @@ export default function QuizPage() {
       };
       const response = await submitQuizAnswers(payload);
       setResult(response);
+      try {
+        const savedUser = JSON.parse(localStorage.getItem('sr_user') || 'null');
+        if (savedUser) {
+          savedUser.totalScore = response.totalScore;
+          savedUser.quizzesCompleted = response.quizzesCompleted;
+          savedUser.streakCount = response.streakCount;
+          savedUser.lastActiveDate = response.lastActiveDate;
+          localStorage.setItem('sr_user', JSON.stringify(savedUser));
+        }
+      } catch (cacheError) {
+        console.error('Quiz was recorded, but the local profile cache could not be updated:', cacheError.message);
+      }
     } catch (err) {
       setError(err.message || 'Submission failed');
     } finally {

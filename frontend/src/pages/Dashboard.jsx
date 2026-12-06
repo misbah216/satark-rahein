@@ -1,7 +1,10 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { getCurrentUser, getActiveBroadcast } from '../api.js';
+import { getCurrentUser, getActiveBroadcast, getMySafetyCheckIn, submitSafetyCheckIn, getLeaderboard } from '../api.js';
+import SafetyCertificateModal from '../components/SafetyCertificateModal.jsx';
 import './Dashboard.css';
+
+const GoBag3DModal = lazy(() => import('../components/GoBag3DModal.jsx'));
 
 // Light pastel boxes with dark text:
 const MODULES = [
@@ -83,6 +86,15 @@ export default function Dashboard() {
   const [user, setUser] = useState(initialUser);
   const [broadcast, setBroadcast] = useState(null);
   const [showCertModal, setShowCertModal] = useState(false);
+  const [showGoBagModal, setShowGoBagModal] = useState(false);
+  const [safetyCheckIn, setSafetyCheckIn] = useState(null);
+  const [safetyLocation, setSafetyLocation] = useState('Open Football Assembly Ground');
+  const [safetyNote, setSafetyNote] = useState('');
+  const [safetySubmitting, setSafetySubmitting] = useState(false);
+  const [safetyError, setSafetyError] = useState('');
+  const [leaderboardData, setLeaderboardData] = useState({ leaderboard: [], myRank: null, currentUser: null, offlineFallback: false });
+  const [leaderboardLoading, setLeaderboardLoading] = useState(false);
+  const [leaderboardError, setLeaderboardError] = useState('');
 
   useEffect(() => {
     async function loadData() {
@@ -102,9 +114,81 @@ export default function Dashboard() {
           setBroadcast(bRes.broadcast);
         }
       } catch (err) {}
+
     }
     loadData();
   }, []);
+
+  useEffect(() => {
+    if (!user || !['student', 'teacher'].includes(user.role)) return;
+    getMySafetyCheckIn()
+      .then((response) => {
+        if (response?.checkIn) {
+          setSafetyCheckIn(response.checkIn);
+          setSafetyLocation(response.checkIn.location);
+          setSafetyNote(response.checkIn.note || '');
+        }
+      })
+      .catch(() => {
+        setSafetyError('Could not load your saved check-in. You can still submit an update.');
+      });
+  }, [user?.role]);
+
+  useEffect(() => {
+    if (user?.role !== 'student') return;
+    let active = true;
+    const refreshLeaderboard = () => {
+      setLeaderboardLoading(true);
+      getLeaderboard()
+        .then((response) => {
+          if (active) {
+            setLeaderboardData(response);
+            setLeaderboardError('');
+          }
+        })
+        .catch((err) => {
+          if (active) setLeaderboardError(err.message || 'Leaderboard is currently unavailable.');
+        })
+        .finally(() => {
+          if (active) setLeaderboardLoading(false);
+        });
+    };
+
+    refreshLeaderboard();
+    const refreshTimer = window.setInterval(refreshLeaderboard, 30000);
+    return () => {
+      active = false;
+      window.clearInterval(refreshTimer);
+    };
+  }, [user?.role]);
+
+  const handleSafetyCheckIn = async (status) => {
+    setSafetySubmitting(true);
+    setSafetyError('');
+    try {
+      const response = await submitSafetyCheckIn({
+        status,
+        location: safetyLocation,
+        note: status === 'SOS_HELP' ? safetyNote : '',
+      });
+      setSafetyCheckIn(response.checkIn);
+      setUser((currentUser) => {
+        if (!currentUser) return currentUser;
+        const updatedUser = {
+          ...currentUser,
+          streakCount: response.streakCount,
+          lastActiveDate: response.lastActiveDate,
+        };
+        localStorage.setItem('sr_user', JSON.stringify(updatedUser));
+        return updatedUser;
+      });
+      if (status === 'SAFE') setSafetyNote('');
+    } catch (err) {
+      setSafetyError(`Unable to submit check-in: ${err.message || 'safety service unavailable'}. Your status was not recorded; please retry when connected.`);
+    } finally {
+      setSafetySubmitting(false);
+    }
+  };
 
   const handleLogout = () => {
     localStorage.removeItem('sr_token');
@@ -113,9 +197,9 @@ export default function Dashboard() {
   };
 
   const getBadge = (score = 0) => {
-    if (score >= 100) return { title: 'Campus Warden', color: '#1b644d', next: 'Max Rank' };
-    if (score >= 40) return { title: 'Emergency Ready', color: '#255d69', next: 'Campus Warden (100 pts)' };
-    return { title: 'Trainee Scout', color: '#544c1d', next: 'Emergency Ready (40 pts)' };
+    if (score >= 150) return { title: 'Campus Warden', color: '#1b644d', next: 'Max Rank' };
+    if (score >= 50) return { title: 'Emergency Ready', color: '#255d69', next: 'Campus Warden (150 pts)' };
+    return { title: 'Trainee Scout', color: '#544c1d', next: 'Emergency Ready (50 pts)' };
   };
 
   const badge = getBadge(user?.totalScore || 0);
@@ -127,7 +211,28 @@ export default function Dashboard() {
   };
 
   const weakArea = getWeakArea();
-  const isCertified = (user?.totalScore || 0) >= 50;
+  const isCertified = (user?.totalScore || 0) >= 20;
+  const currentLeaderboardUser = leaderboardData.currentUser || (user?.role === 'student' ? {
+    id: user.id || user._id,
+    fullName: user.fullName || 'You',
+    roleField: user.roleField || '',
+    totalScore: Number(user.totalScore) || 0,
+    quizzesCompleted: Number(user.quizzesCompleted) || 0,
+    streakCount: Math.max(1, Number(user.streakCount) || 1),
+    badgeRank: getBadge(user.totalScore || 0).title,
+    rank: leaderboardData.myRank,
+  } : null);
+  const leaderboardRows = leaderboardData.leaderboard.map((entry, index) => ({
+    ...entry,
+    rank: entry.rank || index + 1,
+  }));
+  const currentUserId = currentLeaderboardUser?.id ? String(currentLeaderboardUser.id) : '';
+  if (
+    currentLeaderboardUser
+    && !leaderboardRows.some((entry) => String(entry.id) === currentUserId)
+  ) {
+    leaderboardRows.push({ ...currentLeaderboardUser, rank: leaderboardData.myRank });
+  }
 
   return (
     <div className="home">
@@ -199,6 +304,76 @@ export default function Dashboard() {
         </div>
       )}
 
+      {user && ['student', 'teacher'].includes(user.role) && (
+        <section
+          className="safety-checkin-card"
+          style={{
+            background: safetyCheckIn?.status === 'SAFE'
+              ? '#def2e5'
+              : safetyCheckIn?.status === 'SOS_HELP'
+                ? '#fee2e2'
+                : '#f8fafc',
+            borderColor: safetyCheckIn?.status === 'SAFE'
+              ? '#9FCBAD'
+              : safetyCheckIn?.status === 'SOS_HELP'
+                ? '#f87171'
+                : '#cbd5e1',
+          }}
+        >
+          <div className="safety-checkin-card__header">
+            <div>
+              <span className="safety-checkin-card__eyebrow">Live Emergency Roll-Call</span>
+              <h2>Campus Check-In</h2>
+              <p>Share your current location and status with campus safety staff.</p>
+            </div>
+            {safetyCheckIn && (
+              <span className={`safety-checkin-badge safety-checkin-badge--${safetyCheckIn.status.toLowerCase()}`}>
+                {safetyCheckIn.status === 'SAFE' ? '✓ SAFE' : '🚨 SOS ACTIVE'}
+              </span>
+            )}
+          </div>
+
+          <div className="safety-checkin-controls">
+            <label>
+              Campus location
+              <select value={safetyLocation} onChange={(e) => setSafetyLocation(e.target.value)}>
+                <option>Open Football Assembly Ground</option>
+                <option>Academic Block A</option>
+                <option>Computer Lab Wing</option>
+                <option>Library</option>
+                <option>Hostel Block</option>
+              </select>
+            </label>
+            <label>
+              Optional SOS note
+              <input
+                type="text"
+                maxLength={240}
+                placeholder="e.g., Trapped on 2nd floor"
+                value={safetyNote}
+                onChange={(e) => setSafetyNote(e.target.value)}
+              />
+            </label>
+          </div>
+
+          <div className="safety-checkin-actions">
+            <button type="button" className="safety-checkin-safe" disabled={safetySubmitting} onClick={() => handleSafetyCheckIn('SAFE')}>
+              ✅ I Am Safe (Check-In)
+            </button>
+            <button type="button" className="safety-checkin-sos" disabled={safetySubmitting} onClick={() => handleSafetyCheckIn('SOS_HELP')}>
+              🚨 Need Help / SOS
+            </button>
+          </div>
+
+          {safetyCheckIn && (
+            <p className="safety-checkin-confirmation" role="status">
+              Status updated {new Date(safetyCheckIn.updatedAt).toLocaleString()} · {safetyCheckIn.location}
+            </p>
+          )}
+          {safetyError && <p className="safety-checkin-error" role="alert">{safetyError}</p>}
+        </section>
+      )}
+
       {/* Hero Header */}
       <section className="home__hero">
         <div style={{ display: 'flex', gap: '10px', justifyContent: 'center', flexWrap: 'wrap', marginBottom: '14px' }}>
@@ -235,9 +410,12 @@ export default function Dashboard() {
       <section className="light-snapshot-panel">
         {/* Readiness Meter */}
         <div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px', fontSize: '12px' }}>
+          <div className="readiness-score-line">
             <span style={{ color: '#4A4466', fontWeight: '800', textTransform: 'uppercase' }}>Readiness Score</span>
-            <strong style={{ color: '#255d69', fontSize: '13px' }}>{user?.totalScore || 0} pts (Target: 100)</strong>
+            <div className="readiness-score-line__details">
+              <strong style={{ color: '#255d69', fontSize: '13px' }}>{user?.totalScore || 0} pts (Target: 100)</strong>
+              <span className="daily-streak-pill">🔥 {Math.max(1, Number(user?.streakCount) || 1)}-Day Streak</span>
+            </div>
           </div>
           <div style={{ width: '100%', backgroundColor: 'rgba(74, 68, 102, 0.15)', height: '10px', borderRadius: '6px', overflow: 'hidden' }}>
             <div style={{
@@ -250,6 +428,20 @@ export default function Dashboard() {
           <span style={{ fontSize: '11px', color: '#5c557c', marginTop: '6px', display: 'block', fontWeight: '600' }}>
             Next Rank: {badge.next}
           </span>
+          <button
+            type="button"
+            className={isCertified ? 'certificate-launch-button' : 'certificate-launch-button is-locked'}
+            disabled={!isCertified}
+            title={isCertified ? 'Open your printable safety certificate' : 'Score at least 20 pts in drills or quizzes to unlock your official certificate.'}
+            onClick={() => setShowCertModal(true)}
+          >
+            {isCertified ? '🎓 View & Download Safety Certificate' : '🔒 Certificate Unlocks at 20 pts'}
+          </button>
+          {!isCertified && (
+            <span className="certificate-progress-hint">
+              Score {Math.max(0, 20 - (Number(user?.totalScore) || 0))} more points in drills or quizzes to unlock.
+            </span>
+          )}
         </div>
 
         {/* Current Rank Badge */}
@@ -263,7 +455,7 @@ export default function Dashboard() {
           </span>
         </div>
 
-        {/* Certificate Button / Weak Area Alert */}
+        {/* Practice Alert / Certificate Eligibility */}
         <div style={{ borderLeft: '2px solid rgba(74, 68, 102, 0.15)', paddingLeft: '24px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
           {weakArea && (
             <div style={{ fontSize: '12.5px', color: '#991b1b', fontWeight: '700', display: 'flex', alignItems: 'center', gap: '6px' }}>
@@ -272,27 +464,35 @@ export default function Dashboard() {
             </div>
           )}
 
-          <button
-            onClick={() => isCertified && setShowCertModal(true)}
-            style={{
-              padding: '10px 18px',
-              borderRadius: '10px',
-              border: isCertified ? '2px solid #1b644d' : '1px solid rgba(74, 68, 102, 0.25)',
-              backgroundColor: isCertified ? '#ddf1e4' : 'rgba(74, 68, 102, 0.08)',
-              color: isCertified ? '#1b644d' : '#5c557c',
-              cursor: isCertified ? 'pointer' : 'not-allowed',
-              fontWeight: '800',
-              fontSize: '12.5px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '6px',
-            }}
-          >
-            {isCertified ? '🎓 View Safety Certificate' : '🔒 Earn 50 pts to Unlock Certificate'}
-          </button>
+          <div className={isCertified ? 'certificate-eligibility is-unlocked' : 'certificate-eligibility'}>
+            <span>Certificate Status</span>
+            <strong>{isCertified ? 'Unlocked · Ready to print' : '20 readiness points required'}</strong>
+          </div>
         </div>
       </section>
+
+      <button className="evacuation-map-shortcut" type="button" onClick={() => navigate('/drills')}>
+        <span className="evacuation-map-shortcut__icon" aria-hidden="true">🗺️</span>
+        <span className="evacuation-map-shortcut__copy">
+          <strong>View Campus Evacuation Map</strong>
+          <small>Explore floor plans, exits, and scenario routes</small>
+        </span>
+        <span className="evacuation-map-shortcut__cta">Open map <span aria-hidden="true">→</span></span>
+      </button>
+
+      {user?.role === 'student' && (
+        <section className="go-bag-shortcut">
+          <span className="go-bag-shortcut__icon" aria-hidden="true">🎒</span>
+          <div className="go-bag-shortcut__copy">
+            <span>72-hour emergency preparation</span>
+            <h2>3D Emergency Go-Bag Builder</h2>
+            <p>Pack a 72-hour NDMA survival kit under 5.0 kg in 3D.</p>
+          </div>
+          <button type="button" onClick={() => setShowGoBagModal(true)}>
+            Launch 3D Builder <span aria-hidden="true">→</span>
+          </button>
+        </section>
+      )}
 
       {/* 2x2 Glowing Light Cards Grid */}
       <section className="home__grid">
@@ -384,58 +584,64 @@ export default function Dashboard() {
         </section>
       )}
 
-      {/* Certificate Modal */}
-      {showCertModal && (
-        <div style={{
-          position: 'fixed',
-          inset: 0,
-          backgroundColor: 'rgba(27, 23, 38, 0.85)',
-          backdropFilter: 'blur(8px)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          zIndex: 9999,
-          padding: '20px',
-        }}>
-          <div style={{
-            backgroundColor: '#F1F7D4',
-            border: '3px solid #9FCBAD',
-            borderRadius: '26px',
-            padding: '38px',
-            maxWidth: '560px',
-            width: '100%',
-            textAlign: 'center',
-            boxShadow: '0 20px 50px rgba(0,0,0,0.5)',
-            color: '#262137',
-          }}>
-            <div style={{ fontSize: '50px', marginBottom: '12px' }}>🛡️</div>
-            <span style={{ fontSize: '11px', color: '#1b644d', fontWeight: '800', letterSpacing: '0.12em', textTransform: 'uppercase' }}>
-              SATARK RAHEIN • CERTIFICATE OF PREPAREDNESS
+      {user?.role === 'student' && (
+        <section className="leaderboard-card" aria-labelledby="leaderboard-title">
+          <div className="leaderboard-card__header">
+            <div>
+              <span className="leaderboard-card__eyebrow">Campus standings</span>
+              <h2 id="leaderboard-title">🏆 Campus Safety Leaderboard</h2>
+              <p>Top student readiness scores, with current streaks and safety ranks.</p>
+            </div>
+            <span className="leaderboard-rank-pill">
+              Your Campus Rank: {leaderboardData.myRank ? `#${leaderboardData.myRank}` : '—'}
             </span>
-            <h2 style={{ fontSize: '26px', color: '#262137', margin: '10px 0 6px 0', fontWeight: '800' }}>
-              Campus Safety Compliance
-            </h2>
-            <p style={{ color: '#4A4466', fontSize: '14.5px', lineHeight: '1.6', margin: '0 0 20px 0', fontWeight: '500' }}>
-              This certifies that <strong style={{ color: '#262137' }}>{user?.fullName}</strong> ({user?.roleField || 'Student'}) has successfully completed certified evacuation drills and disaster simulations with a readiness score of <strong style={{ color: '#1b644d' }}>{user?.totalScore} pts</strong>.
-            </p>
-
-            <button
-              onClick={() => setShowCertModal(false)}
-              style={{
-                padding: '12px 28px',
-                backgroundColor: '#262137',
-                color: '#F1F7D4',
-                border: 'none',
-                borderRadius: '12px',
-                fontWeight: '800',
-                cursor: 'pointer',
-                fontSize: '14px',
-              }}
-            >
-              Close Certificate
-            </button>
           </div>
-        </div>
+
+          {leaderboardData.offlineFallback && (
+            <p className="leaderboard-offline-note" role="status">Offline view: sample standings plus your saved profile score.</p>
+          )}
+          {leaderboardError && <p className="leaderboard-error" role="alert">{leaderboardError}</p>}
+
+          {leaderboardLoading && leaderboardRows.length === 0 ? (
+            <p className="leaderboard-empty">Loading campus standings…</p>
+          ) : leaderboardRows.length === 0 ? (
+            <p className="leaderboard-empty">No student scores are available yet. Complete a quiz or drill to appear here.</p>
+          ) : (
+            <div className="leaderboard-list">
+              {leaderboardRows.map((entry) => {
+                const isCurrentUser = currentUserId && String(entry.id) === currentUserId;
+                const badgeRank = entry.badgeRank || getBadge(entry.totalScore || 0).title;
+                const medal = entry.rank === 1 ? '🥇' : entry.rank === 2 ? '🥈' : entry.rank === 3 ? '🥉' : `#${entry.rank}`;
+                return (
+                  <div key={entry.id || `${entry.fullName}-${entry.rank}`} className={`leaderboard-row${isCurrentUser ? ' is-current-user' : ''}`}>
+                    <span className="leaderboard-row__rank" aria-label={`Rank ${entry.rank}`}>{medal}</span>
+                    <span className="leaderboard-row__student">
+                      <strong>{entry.fullName}</strong>
+                      <small>{entry.roleField || 'Student'}</small>
+                    </span>
+                    <span className={`leaderboard-badge leaderboard-badge--${badgeRank.toLowerCase().replace(/\s+/g, '-')}`}>{badgeRank}</span>
+                    <span className="leaderboard-row__streak">🔥 {entry.streakCount || 1}d</span>
+                    <strong className="leaderboard-row__points">{entry.totalScore || 0} pts</strong>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+          {leaderboardRows.length > 10 && (
+            <p className="leaderboard-self-note">Your row is shown below the top 10 because your current rank is outside the top 10.</p>
+          )}
+        </section>
+      )}
+
+      {showCertModal && <SafetyCertificateModal user={user} onClose={() => setShowCertModal(false)} />}
+      {showGoBagModal && (
+        <Suspense fallback={<div className="go-bag-loading" role="status">Preparing the interactive 3D builder…</div>}>
+          <GoBag3DModal
+            user={user}
+            onClose={() => setShowGoBagModal(false)}
+            onUserUpdate={setUser}
+          />
+        </Suspense>
       )}
     </div>
   );

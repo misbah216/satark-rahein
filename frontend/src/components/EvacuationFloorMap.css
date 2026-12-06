@@ -1,0 +1,534 @@
+.evac-map-card {
+  margin: 0 0 34px;
+  padding: 24px;
+  border: 2px solid #6EADBC;
+  border-radius: 22px;
+  background: #f8fafc;
+  color: #1e293b;
+  box-shadow: 0 12px 30px -8px rgba(0, 0, 0, 0.28);
+}
+
+.evac-map-card__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.evac-map-card__eyebrow {
+  color: #255d69;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.evac-map-card__header h2 {
+  margin: 5px 0;
+  color: #1e293b;
+  font-size: 23px;
+  line-height: 1.25;
+}
+
+.evac-map-card__header p {
+  margin: 0;
+  color: #475569;
+  font-size: 13px;
+}
+
+.evac-map-card__compass {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  place-items: center;
+  border: 1.5px solid #6EADBC;
+  border-radius: 50%;
+  background: #d7edf2;
+  color: #255d69;
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.evac-map-tabs,
+.evac-map-scenarios {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 2px 9px;
+  scrollbar-color: #6EADBC #edf3f7;
+}
+
+.evac-map-tabs {
+  margin-bottom: 7px;
+}
+
+.evac-map-tab,
+.evac-map-scenario {
+  min-height: 38px;
+  flex: 0 0 auto;
+  padding: 8px 13px;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #334155;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 750;
+  cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+}
+
+.evac-map-tab:hover,
+.evac-map-scenario:hover {
+  transform: translateY(-1px);
+  border-color: #6EADBC;
+}
+
+.evac-map-tab.is-active {
+  border-color: #255d69;
+  background: #d7edf2;
+  color: #1e293b;
+  box-shadow: 0 3px 10px rgba(110, 173, 188, 0.24);
+}
+
+.evac-map-scenarios {
+  margin-bottom: 8px;
+}
+
+.evac-map-scenario.is-active {
+  border-color: #255d69;
+  background: #d7edf2;
+  color: #1e293b;
+}
+
+.evac-map-scenario.is-active.is-fire {
+  border-color: #ef4444;
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.evac-map-scroll {
+  overflow: auto;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 14px;
+  background: #edf3f7;
+  scrollbar-color: #6EADBC #edf3f7;
+}
+
+.evac-map-scroll:focus-visible {
+  outline: 3px solid rgba(37, 93, 105, 0.35);
+  outline-offset: 2px;
+}
+
+.evac-map-svg {
+  display: block;
+  width: 100%;
+  min-width: 700px;
+  height: auto;
+}
+
+.evac-map-building {
+  fill: #ffffff;
+  stroke: #255d69;
+  stroke-width: 4;
+}
+
+.evac-map-svg__north {
+  fill: #255d69;
+  font-size: 17px;
+  font-weight: 900;
+}
+
+.evac-map-svg__wing {
+  fill: #255d69;
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 1.4px;
+}
+
+.evac-map-svg__floor {
+  fill: #334155;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.evac-map-room rect {
+  fill: #f8fafc;
+  stroke: #6EADBC;
+  stroke-width: 2;
+}
+
+.evac-map-room--refuge rect,
+.evac-map-terrace rect {
+  fill: #def2e5;
+  stroke: #16a34a;
+  stroke-width: 3;
+}
+
+.evac-map-svg__room {
+  fill: #1e293b;
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.evac-map-svg__refuge {
+  fill: #166534;
+  font-size: 9px;
+  font-weight: 900;
+}
+
+.evac-map-svg__refuge-note {
+  fill: #166534;
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.evac-map-corridor {
+  fill: #d7edf2;
+  stroke: #6EADBC;
+  stroke-width: 2;
+}
+
+.evac-map-svg__corridor-label {
+  fill: #255d69;
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+
+.evac-map-stair rect {
+  fill: #fef5dc;
+  stroke: #255d69;
+  stroke-width: 2;
+}
+
+.evac-map-stair path {
+  fill: none;
+  stroke: #6EADBC;
+  stroke-width: 2;
+}
+
+.evac-map-stair--hazard rect {
+  fill: #fee2e2;
+  stroke: #ef4444;
+  stroke-width: 4;
+  animation: evac-hazard-pulse 1.25s ease-in-out infinite;
+}
+
+.evac-map-svg__stair-label {
+  fill: #991b1b;
+  font-size: 9px;
+  font-weight: 900;
+}
+
+.evac-map-svg__stair-name {
+  fill: #1e293b;
+  font-size: 11px;
+  font-weight: 900;
+}
+
+.evac-map-elevators rect {
+  fill: #edf3f7;
+  stroke: #64748b;
+  stroke-width: 2;
+}
+
+.evac-map-elevators path {
+  fill: none;
+  stroke: #475569;
+  stroke-width: 2;
+}
+
+.evac-map-svg__small {
+  fill: #475569;
+  font-size: 9px;
+  font-weight: 800;
+}
+
+.evac-map-elevator-warning rect {
+  fill: #fee2e2;
+  stroke: #ef4444;
+  stroke-width: 2;
+}
+
+.evac-map-elevator-warning text {
+  fill: #991b1b;
+  font-size: 9px;
+  font-weight: 900;
+}
+
+.evac-map-elevator-cross {
+  fill: none;
+  stroke: #ef4444;
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+
+.evac-map-assembly rect {
+  fill: #def2e5;
+  stroke: #16a34a;
+  stroke-width: 3;
+}
+
+.evac-map-assembly path {
+  fill: none;
+  stroke: #6EADBC;
+  stroke-width: 2;
+}
+
+.evac-map-svg__small {
+  font-size: 10px;
+}
+
+.evac-map-assembly .evac-map-svg__small {
+  fill: #166534;
+  font-weight: 900;
+}
+
+.evac-map-fire-zone rect {
+  fill: #ef4444;
+  fill-opacity: 0.2;
+  stroke: #ef4444;
+  stroke-width: 4;
+  stroke-dasharray: 12 7;
+  animation: evac-hazard-pulse 1.25s ease-in-out infinite;
+}
+
+.evac-map-fire-zone text {
+  fill: #991b1b;
+  font-size: 14px;
+  font-weight: 900;
+  paint-order: stroke;
+  stroke: #fff7f7;
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+.evac-map-quake-safety > rect {
+  fill: #facc15;
+  fill-opacity: 0.55;
+  stroke: #ef4444;
+  stroke-width: 2;
+}
+
+.evac-map-quake-safety > text {
+  fill: #7c2d12;
+  font-size: 11px;
+  font-weight: 900;
+}
+
+.evac-map-cover-zone rect {
+  fill: #bbf7d0;
+  stroke: #15803d;
+  stroke-width: 1.5;
+}
+
+.evac-map-cover-zone text {
+  fill: #166534;
+  font-size: 8px;
+  font-weight: 900;
+}
+
+.evac-map-flood-zone > rect {
+  fill: #0284c7;
+  fill-opacity: 0.3;
+  stroke: #0284c7;
+  stroke-width: 4;
+}
+
+.evac-map-flood-zone > path {
+  fill: none;
+  stroke: #0284c7;
+  stroke-width: 8;
+  stroke-dasharray: 20 9;
+  animation: evac-water-flow 1.8s linear infinite;
+}
+
+.evac-map-flood-zone > text {
+  fill: #075985;
+  font-size: 16px;
+  font-weight: 900;
+  paint-order: stroke;
+  stroke: #e0f2fe;
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}
+
+.evac-map-up-routes path {
+  fill: none;
+  stroke: #16a34a;
+  stroke-width: 7;
+  stroke-dasharray: 12 8;
+  animation: evac-route-flow 1.2s linear infinite;
+}
+
+.evac-map-up-routes text {
+  fill: #166534;
+  font-size: 11px;
+  font-weight: 900;
+  writing-mode: vertical-rl;
+}
+
+.evac-map-route {
+  fill: none;
+  stroke: #16a34a;
+  stroke-width: 9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: url(#evacRouteGlow);
+}
+
+.evac-map-route--animated {
+  stroke-dasharray: 14 9;
+  animation: evac-route-flow 1.1s linear infinite;
+}
+
+.evac-map-route--secondary {
+  stroke-dasharray: 9 8;
+  stroke-width: 6;
+}
+
+.evac-map-hotspot {
+  cursor: pointer;
+  outline: none;
+}
+
+.evac-map-hotspot__circle {
+  fill: #ffffff;
+  stroke: #255d69;
+  stroke-width: 2.5;
+  filter: drop-shadow(0 2px 2px rgba(30, 41, 59, 0.25));
+  transition: r 0.15s ease, stroke 0.15s ease;
+}
+
+.evac-map-hotspot:hover .evac-map-hotspot__circle,
+.evac-map-hotspot:focus .evac-map-hotspot__circle {
+  r: 20px;
+  stroke: #ef4444;
+  stroke-width: 4;
+}
+
+.evac-map-hotspot__icon {
+  font-size: 15px;
+  pointer-events: none;
+}
+
+.evac-map-normal-note rect {
+  fill: #d7edf2;
+  stroke: #6EADBC;
+  stroke-width: 1.5;
+}
+
+.evac-map-normal-note text {
+  fill: #255d69;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.evac-map-terrace text {
+  fill: #166534;
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.evac-map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  padding: 14px 2px 9px;
+  color: #475569;
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.evac-map-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.evac-map-legend__route,
+.evac-map-legend__hazard {
+  display: inline-block;
+  width: 21px;
+  height: 4px;
+  border-radius: 4px;
+}
+
+.evac-map-legend__route {
+  background: #16a34a;
+}
+
+.evac-map-legend__hazard {
+  background: #ef4444;
+}
+
+.evac-map-tip {
+  min-height: 40px;
+  padding: 11px 13px;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #475569;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.evac-map-tip.is-selected {
+  border-color: #6EADBC;
+  background: #d7edf2;
+  color: #1e293b;
+}
+
+.evac-map-tip strong {
+  color: #255d69;
+}
+
+.evac-map-mobile-hint {
+  display: none;
+  margin: 8px 0 0;
+  color: #64748b;
+  font-size: 10px;
+}
+
+@keyframes evac-route-flow {
+  to { stroke-dashoffset: -46; }
+}
+
+@keyframes evac-hazard-pulse {
+  50% { fill-opacity: 0.38; }
+}
+
+@keyframes evac-water-flow {
+  to { stroke-dashoffset: -58; }
+}
+
+@media (max-width: 680px) {
+  .evac-map-card {
+    padding: 18px 14px;
+  }
+
+  .evac-map-card__header h2 {
+    font-size: 20px;
+  }
+
+  .evac-map-svg {
+    min-width: 700px;
+  }
+
+  .evac-map-mobile-hint {
+    display: block;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .evac-map-fire-zone rect,
+  .evac-map-stair--hazard rect,
+  .evac-map-flood-zone > path,
+  .evac-map-up-routes path,
+  .evac-map-route--animated {
+    animation: none;
+  }
+}

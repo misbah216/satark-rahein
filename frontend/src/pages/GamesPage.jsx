@@ -1018,8 +1018,10 @@
 //   );
 // }
 
-import React, { useState } from 'react';
+import React, { lazy, Suspense, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+
+const GoBag3DModal = lazy(() => import('../components/GoBag3DModal.jsx'));
 
 // Exact Dashboard Games Card Pastel Palette:
 const THEME = {
@@ -1729,6 +1731,14 @@ const REFLEX_CARDS = [
 export default function GamesPage() {
   const navigate = useNavigate();
   const [activeView, setActiveView] = useState('DIRECTORY');
+  const [showGoBagModal, setShowGoBagModal] = useState(false);
+  const [gameUser, setGameUser] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem('sr_user') || 'null');
+    } catch {
+      return null;
+    }
+  });
 
   // Reflex 2D states
   const [deck, setDeck] = useState([]);
@@ -1929,6 +1939,63 @@ export default function GamesPage() {
                 </button>
               </div>
 
+              {/* Card 3: 3D Go-Bag Builder */}
+              <div style={{
+                background: '#fde8df',
+                border: '2px solid #f3b4a1',
+                borderRadius: '24px',
+                padding: '28px',
+                color: THEME.textDark,
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'space-between',
+                boxShadow: '0 10px 28px -6px rgba(0,0,0,0.25)',
+              }}>
+                <div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+                    <span style={{
+                      backgroundColor: 'rgba(30, 41, 59, 0.08)',
+                      color: '#9a4f3d',
+                      fontSize: '11px',
+                      padding: '4px 12px',
+                      borderRadius: '20px',
+                      fontWeight: '800',
+                      border: '1px solid rgba(154, 79, 61, 0.2)',
+                    }}>
+                      72-HOUR SURVIVAL KIT
+                    </span>
+                    <span style={{ fontSize: '12px', color: '#64748b', fontWeight: '600' }}>Interactive 3D</span>
+                  </div>
+
+                  <div style={{ fontSize: '42px', marginBottom: '14px' }}>🎒</div>
+
+                  <h2 style={{ fontSize: '22px', fontWeight: '800', color: THEME.textDark, margin: '0 0 10px 0' }}>
+                    3D Emergency Go-Bag Builder
+                  </h2>
+                  <p style={{ color: THEME.textMuted, fontSize: '14px', lineHeight: '1.6', margin: '0 0 24px 0' }}>
+                    Build a practical 72-hour emergency kit, avoid hazard traps, and keep your load below 5.0 kg.
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setShowGoBagModal(true)}
+                  style={{
+                    width: '100%',
+                    padding: '14px 0',
+                    backgroundColor: '#9a4f3d',
+                    color: '#ffffff',
+                    border: 'none',
+                    borderRadius: '12px',
+                    fontWeight: '800',
+                    fontSize: '14px',
+                    cursor: 'pointer',
+                  }}
+                >
+                  Launch 3D Go-Bag Builder →
+                </button>
+              </div>
+
             </div>
           </div>
         )}
@@ -1994,6 +2061,30 @@ export default function GamesPage() {
               </div>
             )}
           </div>
+        )}
+
+        {showGoBagModal && (
+          <Suspense fallback={(
+            <div style={{
+              position: 'fixed',
+              inset: 0,
+              zIndex: 9998,
+              display: 'grid',
+              placeItems: 'center',
+              background: 'rgba(15, 23, 42, 0.92)',
+              color: '#f8fafc',
+              fontSize: '14px',
+              fontWeight: '800',
+            }} role="status">
+              Preparing the interactive 3D builder…
+            </div>
+          )}>
+            <GoBag3DModal
+              user={gameUser}
+              onClose={() => setShowGoBagModal(false)}
+              onUserUpdate={setGameUser}
+            />
+          </Suspense>
         )}
 
       </div>

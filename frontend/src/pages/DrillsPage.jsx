@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import * as api from '../api.js';
+import EvacuationFloorMap from '../components/EvacuationFloorMap.jsx';
+import { submitDrillResult } from '../api.js';
 
 const THEME = {
   primary: '#255d69',           // Ocean Steel Blue
@@ -185,38 +186,43 @@ export default function DrillsPage() {
       });
     });
 
-    const isPassed = mistakeCount === 0;
-
-    // Backend sync
-    const token = localStorage.getItem('sr_token');
-    const payload = {
-      category: activeDrill.category,
-      score: safeCount,
-      totalQuestions: totalSteps,
-      percentage: Math.max(0, Math.round((safeCount / totalSteps) * 100)),
-    };
-
+    let serverResult = null;
+    let syncWarning = '';
     try {
-      if (typeof api.recordQuizResult === 'function') {
-        await api.recordQuizResult(payload);
-      } else {
-        await fetch('http://localhost:5000/api/quiz/result', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            ...(token ? { Authorization: `Bearer ${token}` } : {}),
-          },
-          body: JSON.stringify(payload),
-        });
-      }
-    } catch (e) {}
+      serverResult = await submitDrillResult({
+        drillId: activeDrill.id,
+        selectedOptions: activeDrill.steps.map((_, index) => userDecisions[index]),
+      });
+      safeCount = serverResult.safeCount;
+      mistakeCount = serverResult.mistakeCount;
+      netPoints = serverResult.netPoints;
+    } catch (error) {
+      syncWarning = `Result saved on this device only; server sync failed: ${error.message}`;
+    }
 
-    // Update local user score (Net score can increase or decrease based on mistakes)
+    const isPassed = mistakeCount === 0;
     const rawUser = localStorage.getItem('sr_user');
     if (rawUser) {
       const u = JSON.parse(rawUser);
-      u.totalScore = Math.max(0, (u.totalScore || 0) + netPoints);
-      u.quizzesCompleted = (u.quizzesCompleted || 0) + 1;
+      u.totalScore = serverResult?.totalScore ?? Math.max(0, (u.totalScore || 0) + netPoints);
+      u.quizzesCompleted = serverResult?.quizzesCompleted ?? ((u.quizzesCompleted || 0) + 1);
+      if (serverResult) {
+        u.streakCount = serverResult.streakCount;
+        u.lastActiveDate = serverResult.lastActiveDate;
+      } else {
+        const today = new Date().toISOString().slice(0, 10);
+        const yesterdayDate = new Date(`${today}T00:00:00.000Z`);
+        yesterdayDate.setUTCDate(yesterdayDate.getUTCDate() - 1);
+        const yesterday = yesterdayDate.toISOString().slice(0, 10);
+        if (u.lastActiveDate === today) {
+          u.streakCount = Math.max(1, Number(u.streakCount) || 1);
+        } else if (u.lastActiveDate === yesterday) {
+          u.streakCount = Math.max(1, Number(u.streakCount) || 1) + 1;
+        } else {
+          u.streakCount = 1;
+        }
+        u.lastActiveDate = today;
+      }
       localStorage.setItem('sr_user', JSON.stringify(u));
     }
 
@@ -227,7 +233,8 @@ export default function DrillsPage() {
       mistakeCount,
       netPoints,
       isPassed,
-      reviewLog
+      reviewLog,
+      syncWarning,
     });
 
     setActiveDrill(null);
@@ -273,6 +280,8 @@ export default function DrillsPage() {
           Simulated live hazard scenarios. <strong>Warning:</strong> Wrong survival choices trigger strict negative penalty points!
         </p>
       </div>
+
+      <EvacuationFloorMap />
 
       {/* Category Filter Pills */}
       <div style={{ display: 'flex', gap: '10px', justifyContent: 'center', flexWrap: 'wrap', marginBottom: '32px' }}>
@@ -510,6 +519,11 @@ export default function DrillsPage() {
             <p style={{ color: '#475569', fontSize: '15px', margin: '0 0 16px 0' }}>
               {drillSummary.title} • {drillSummary.safeCount} Safe Actions | <strong>{drillSummary.mistakeCount} Fatal Traps Encountered</strong>
             </p>
+            {drillSummary.syncWarning && (
+              <p role="status" style={{ maxWidth: '620px', margin: '0 auto 16px', padding: '10px 14px', borderRadius: '10px', background: '#fef5dc', color: '#7c5a13', fontSize: '12px', fontWeight: '700' }}>
+                {drillSummary.syncWarning}
+              </p>
+            )}
 
             <div style={{ display: 'inline-flex', alignItems: 'center', gap: '14px', background: drillSummary.netPoints >= 0 ? '#bbf7d0' : '#fee2e2', padding: '10px 22px', borderRadius: '16px', border: `1.5px solid ${drillSummary.netPoints >= 0 ? '#86efac' : '#fca5a5'}` }}>
               <span style={{ fontSize: '13px', fontWeight: '800', textTransform: 'uppercase', color: drillSummary.netPoints >= 0 ? '#14532d' : '#991b1b' }}>

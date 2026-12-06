@@ -1,0 +1,431 @@
+.safety-certificate-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  overflow: auto;
+  padding: 20px;
+  background: rgba(15, 23, 42, 0.88);
+  backdrop-filter: blur(7px);
+  color: #1e293b;
+}
+
+.safety-certificate-modal__actions {
+  display: flex;
+  width: min(100%, 1040px);
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.safety-certificate-modal__actions button {
+  min-height: 40px;
+  padding: 9px 15px;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 9px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.safety-certificate-print-button {
+  background: #d7edf2;
+  color: #1e293b;
+}
+
+.safety-certificate-close-button {
+  background: #ffffff;
+  color: #334155;
+}
+
+.safety-certificate-sheet {
+  position: relative;
+  box-sizing: border-box;
+  width: min(100%, 1040px);
+  min-height: 620px;
+  max-height: calc(100vh - 92px);
+  overflow: auto;
+  padding: 14px;
+  border: 7px solid #1e293b;
+  border-radius: 5px;
+  background: #fffdf7;
+  box-shadow: 0 22px 65px rgba(0, 0, 0, 0.4);
+  color: #1e293b;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+.safety-certificate-inner {
+  position: relative;
+  z-index: 0;
+  display: flex;
+  min-height: 580px;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  padding: 24px 34px 18px;
+  border: 2px solid #e8c973;
+  text-align: center;
+}
+
+.safety-certificate-watermark {
+  position: absolute;
+  z-index: -1;
+  top: 50%;
+  left: 50%;
+  width: min(42%, 300px);
+  color: #255d69;
+  opacity: 0.055;
+  transform: translate(-50%, -50%);
+}
+
+.safety-certificate-header {
+  position: relative;
+}
+
+.safety-certificate-emblem {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 29px;
+}
+
+.safety-certificate-institution {
+  margin: 0;
+  color: #1e293b;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+}
+
+.safety-certificate-guideline {
+  margin: 6px 0 12px;
+  color: #475569;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.safety-certificate-rule {
+  display: block;
+  width: 82%;
+  height: 2px;
+  margin: 0 auto;
+  background: linear-gradient(90deg, transparent, #e8c973 18%, #e8c973 82%, transparent);
+}
+
+.safety-certificate-content {
+  position: relative;
+  padding: 12px 0;
+}
+
+.safety-certificate-pretitle {
+  margin: 0 0 3px;
+  color: #64748b;
+  font-size: 12px;
+  font-style: italic;
+}
+
+.safety-certificate-content h1 {
+  margin: 0;
+  color: #1e293b;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(24px, 3.2vw, 35px);
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.safety-certificate-award {
+  margin: 10px 0 3px;
+  color: #475569;
+  font-size: 13px;
+}
+
+.safety-certificate-recipient {
+  margin: 0;
+  color: #1e293b;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(27px, 3.6vw, 40px);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.safety-certificate-id {
+  margin: 5px 0 8px;
+  color: #475569;
+  font-size: 12px;
+}
+
+.safety-certificate-id strong {
+  color: #1e293b;
+}
+
+.safety-certificate-description {
+  max-width: 700px;
+  margin: 0 auto 15px;
+  color: #475569;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.safety-certificate-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.safety-certificate-stats > div {
+  display: flex;
+  min-height: 66px;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  padding: 9px 12px;
+  border: 1px solid #e8c973;
+  border-radius: 8px;
+  background: rgba(254, 245, 220, 0.68);
+}
+
+.safety-certificate-stats span {
+  color: #64748b;
+  font-size: 9px;
+  font-weight: 850;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.safety-certificate-stats strong {
+  color: #1e293b;
+  font-size: 17px;
+  font-weight: 900;
+}
+
+.safety-certificate-stats strong small {
+  font-size: 10px;
+}
+
+.safety-certificate-footer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 105px;
+  align-items: end;
+  gap: 16px;
+  max-width: 820px;
+  margin: 8px auto 0;
+}
+
+.safety-certificate-signatures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px;
+}
+
+.safety-certificate-signature {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  color: #1e293b;
+}
+
+.safety-certificate-signature__mark {
+  min-height: 28px;
+  color: #255d69;
+  font-family: 'Segoe Script', 'Brush Script MT', cursive;
+  font-size: 14px;
+  font-style: italic;
+}
+
+.safety-certificate-signature__line {
+  width: 100%;
+  max-width: 210px;
+  border-top: 1px solid #64748b;
+}
+
+.safety-certificate-signature strong {
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.safety-certificate-verification {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  color: #475569;
+  font-size: 8px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.safety-certificate-verification svg {
+  display: block;
+  width: 72px;
+  height: 72px;
+}
+
+.safety-certificate-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(148, 163, 184, 0.45);
+  color: #64748b;
+  font-size: 9px;
+}
+
+.safety-certificate-meta strong {
+  color: #1e293b;
+  letter-spacing: 0.03em;
+}
+
+@media (max-width: 700px) {
+  .safety-certificate-modal {
+    justify-content: flex-start;
+    padding: 12px;
+  }
+
+  .safety-certificate-modal__actions {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    padding: 4px 0;
+  }
+
+  .safety-certificate-sheet {
+    min-height: 0;
+    max-height: none;
+    padding: 8px;
+  }
+
+  .safety-certificate-inner {
+    min-height: 0;
+    padding: 20px 14px 14px;
+  }
+
+  .safety-certificate-institution {
+    font-size: 10px;
+    line-height: 1.5;
+  }
+
+  .safety-certificate-guideline {
+    font-size: 10px;
+    line-height: 1.5;
+  }
+
+  .safety-certificate-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .safety-certificate-stats > div {
+    min-height: 54px;
+  }
+
+  .safety-certificate-footer {
+    grid-template-columns: 1fr;
+  }
+
+  .safety-certificate-verification {
+    grid-row: 1;
+  }
+
+  .safety-certificate-signatures {
+    gap: 12px;
+  }
+
+  .safety-certificate-meta {
+    flex-direction: column;
+    align-items: center;
+  }
+}
+
+@media print {
+  @page {
+    size: landscape;
+    margin: 0.25in;
+  }
+
+  html,
+  body,
+  #root {
+    width: auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+  }
+
+  body * {
+    visibility: hidden !important;
+  }
+
+  .safety-certificate-modal,
+  .safety-certificate-modal * {
+    visibility: visible !important;
+  }
+
+  .safety-certificate-modal {
+    position: absolute !important;
+    inset: 0 !important;
+    display: block !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    backdrop-filter: none !important;
+  }
+
+  .safety-certificate-modal__actions,
+  .no-print {
+    display: none !important;
+  }
+
+  .safety-certificate-sheet {
+    position: relative !important;
+    box-sizing: border-box !important;
+    width: 100% !important;
+    height: 7.45in !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+    padding: 0.12in !important;
+    border: 6px double #1e293b !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .safety-certificate-inner {
+    box-sizing: border-box !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    padding: 0.12in 0.25in 0.08in !important;
+    overflow: hidden !important;
+    border: 2px solid #e8c973 !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .safety-certificate-content h1 {
+    font-size: 27pt !important;
+  }
+
+  .safety-certificate-recipient {
+    font-size: 30pt !important;
+  }
+
+  .safety-certificate-stats > div {
+    min-height: 0 !important;
+    padding: 7px 10px !important;
+  }
+
+  .safety-certificate-verification svg {
+    width: 62px !important;
+    height: 62px !important;
+  }
+}

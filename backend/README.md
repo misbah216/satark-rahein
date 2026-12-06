@@ -5,12 +5,14 @@ Auth API only, for now: register/login with role (`student` / `teacher` / `admin
 ## Setup
 
 ```bash
-cp .env.example .env     # then fill in MONGO_URI and JWT_SECRET
 npm install
+cp .env.example .env     # then fill in MONGO_URI and JWT_SECRET
 npm run dev
 ```
 
 Runs on `http://localhost:5000` (or whatever `PORT` you set).
+
+For Render and MongoDB Atlas deployment, see the repository's [deployment guide](../DEPLOYMENT.md).
 
 ## Endpoints
 

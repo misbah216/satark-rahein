@@ -14,6 +14,9 @@ npm run dev
 ```
 
 Opens at `http://localhost:5173`. Needs the `satark-rahein-backend` server running too (see its README).
+`VITE_API_URL` defaults to `http://localhost:5000/api`; set it to the deployed Render API URL (including `/api`) for production builds.
+
+For Vercel, use `frontend` as the project root and configure `VITE_API_URL` in the project environment. See the repository's [deployment guide](../DEPLOYMENT.md).
 
 ## How auth currently works
 - `AuthPage.jsx` calls `POST /api/auth/login` or `/api/auth/register` (see `src/api.js`).

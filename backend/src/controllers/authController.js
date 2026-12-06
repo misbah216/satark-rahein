@@ -18,6 +18,8 @@ function toSafeUser(user) {
     roleField: user.roleField,
     totalScore: user.totalScore || 0,
     quizzesCompleted: user.quizzesCompleted || 0,
+    streakCount: user.streakCount || 1,
+    lastActiveDate: user.lastActiveDate || '',
     quizHistory: user.quizHistory || [],
   };
 }
