@@ -17,21 +17,42 @@ if (!process.env.JWT_SECRET) {
 
 const localOrigins = process.env.NODE_ENV === 'production'
   ? []
-  : ['http://localhost:5173', 'http://127.0.0.1:5173'];
-const configuredOrigins = (process.env.CLIENT_ORIGIN || '')
-  .split(',')
+  : ['http://127.0.0.1:5173'];
+const configuredOrigins = [
+  ...(process.env.CLIENT_ORIGIN || '').split(','),
+  process.env.FRONTEND_URL || '',
+]
   .map((origin) => origin.trim().replace(/\/$/, ''))
   .filter(Boolean);
 const allowedOrigins = new Set([...localOrigins, ...configuredOrigins]);
 
 app.use(cors({
   origin(origin, callback) {
-    if (!origin || allowedOrigins.has(origin)) {
+    let isVercelOrigin = false;
+    if (origin) {
+      try {
+        const parsedOrigin = new URL(origin);
+        isVercelOrigin = parsedOrigin.protocol === 'https:'
+          && parsedOrigin.hostname.endsWith('.vercel.app')
+          && !parsedOrigin.port;
+      } catch {
+        isVercelOrigin = false;
+      }
+    }
+
+    if (
+      !origin
+      || allowedOrigins.has(origin)
+      || /^http:\/\/localhost:\d+$/.test(origin)
+      || isVercelOrigin
+    ) {
       callback(null, true);
       return;
     }
-    callback(new Error(`Origin ${origin} is not allowed by CORS.`));
+
+    callback(new Error(`Not allowed by CORS: ${origin}`));
   },
+  credentials: true,
 }));
 app.use(express.json());
 

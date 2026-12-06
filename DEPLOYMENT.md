@@ -35,7 +35,7 @@ The default API URL is `http://localhost:5000/api`. The API allows local Vite or
 The root `render.yaml` defines a web service rooted at `backend`, with `npm ci`, `npm start`, and `/api/health` health checks. Create the service from the repository's Render Blueprint and provide:
 
 - `MONGO_URI`: the Atlas connection string.
-- `CLIENT_ORIGIN`: the deployed Vercel origin, such as `https://satark-rahein.vercel.app`. Multiple exact origins can be comma-separated, including custom domains.
+- `CLIENT_ORIGIN`: exact frontend origins, including custom domains. Multiple origins can be comma-separated. HTTPS `*.vercel.app` deployments are allowed automatically; `FRONTEND_URL` can also be set for one additional exact origin.
 
 Optionally add `GEMINI_API_KEY` in Render's environment settings to enable Gemini chatbot responses; without it the chatbot uses built-in fallback responses.
 
@@ -47,6 +47,6 @@ Render generates `JWT_SECRET` from the Blueprint. The API listens on Render's `P
 2. `frontend/vercel.json` configures the Vite build, `dist` output, and SPA route fallback.
 3. Add the Vercel environment variable `VITE_API_URL` with the Render service URL including `/api`, for example `https://satark-rahein-api.onrender.com/api`.
 4. Redeploy after setting or changing the variable because Vite embeds it at build time.
-5. Add the final Vercel production URL (and any required preview/custom origins) to the Render service's comma-separated `CLIENT_ORIGIN`, then redeploy the backend.
+5. Add any custom frontend domains to the Render service's comma-separated `CLIENT_ORIGIN` or set `FRONTEND_URL`, then redeploy the backend. HTTPS Vercel subdomains are allowed automatically.
 
 Do not put `JWT_SECRET`, Atlas credentials, or the Gemini key in `VITE_*` variables; frontend build variables are public.
