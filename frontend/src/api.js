@@ -65,6 +65,10 @@ export function getAdminUsers() {
   return request('/admin/users');
 }
 
+export function fetchAllStudents() {
+  return request('/admin/students', { method: 'GET' });
+}
+
 export function sendCampusBroadcast(data) {
   return request('/admin/broadcast', {
     method: 'POST',

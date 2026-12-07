@@ -1,5 +1,6 @@
 import User from '../models/User.js';
 import Question from '../models/Question.js';
+import SafetyCheckIn from '../models/SafetyCheckIn.js';
 
 // Institute Location Hazard Database
 export const LOCATION_HAZARDS = {
@@ -106,6 +107,35 @@ export const getAllUsers = async (req, res) => {
       .select('-password')
       .sort({ createdAt: -1 });
     res.json({ success: true, users });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+};
+
+export const getAllStudents = async (req, res) => {
+  try {
+    const students = await User.find({ role: 'student' })
+      .select('fullName email roleField totalScore quizzesCompleted createdAt')
+      .sort({ createdAt: -1 })
+      .lean();
+    const checkIns = await SafetyCheckIn.find({
+      userId: { $in: students.map((student) => student._id) },
+    })
+      .select('userId status')
+      .lean();
+    const statusByUserId = new Map(
+      checkIns.map((checkIn) => [String(checkIn.userId), checkIn.status])
+    );
+
+    res.json({
+      success: true,
+      students: students.map((student) => ({
+        ...student,
+        sosStatus: statusByUserId.has(String(student._id))
+          ? statusByUserId.get(String(student._id)) === 'SOS_HELP' ? 'Need Help' : 'Safe'
+          : 'Unreported',
+      })),
+    });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }

@@ -44,6 +44,10 @@ export default function AdminDashboard() {
   const [champions, setChampions] = useState([]);
   const [championsError, setChampionsError] = useState('');
   const [championsLoading, setChampionsLoading] = useState(true);
+  const [students, setStudents] = useState([]);
+  const [studentsSearch, setStudentsSearch] = useState('');
+  const [studentsError, setStudentsError] = useState('');
+  const [studentsLoading, setStudentsLoading] = useState(true);
 
   useEffect(() => {
     async function fetchStats() {
@@ -59,6 +63,27 @@ export default function AdminDashboard() {
       }
     }
     fetchStats();
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    api.fetchAllStudents()
+      .then((response) => {
+        if (active) {
+          setStudents(response.students || []);
+          setStudentsError('');
+        }
+      })
+      .catch((err) => {
+        if (active) setStudentsError(err.message || 'The student directory is currently unavailable.');
+      })
+      .finally(() => {
+        if (active) setStudentsLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   useEffect(() => {
@@ -167,6 +192,12 @@ export default function AdminDashboard() {
     setDrillOptionB('');
     setTimeout(() => setQuestionSuccess(false), 3500);
   };
+
+  const filteredStudents = students.filter((student) => {
+    const searchTerm = studentsSearch.trim().toLowerCase();
+    return !searchTerm || [student.fullName, student.email, student.roleField]
+      .some((value) => String(value || '').toLowerCase().includes(searchTerm));
+  });
 
   return (
     <div className="admin-page" style={{
@@ -371,6 +402,92 @@ export default function AdminDashboard() {
               ))}
             </div>
           )}
+        </section>
+
+        <section style={{
+          background: '#f8fafc',
+          border: '2px solid #cbd5e1',
+          borderRadius: '20px',
+          padding: '22px',
+          marginBottom: '28px',
+          color: '#1e293b',
+          boxShadow: '0 8px 24px -6px rgba(0,0,0,0.22)',
+        }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '14px', flexWrap: 'wrap', marginBottom: '16px' }}>
+            <div>
+              <h2 style={{ margin: 0, fontSize: '20px', fontWeight: '800', color: '#1e293b' }}>Registered Students Directory</h2>
+              <p style={{ margin: '5px 0 0', color: '#475569', fontSize: '12px' }}>
+                {students.length} registered {students.length === 1 ? 'student' : 'students'}
+              </p>
+            </div>
+            <input
+              type="search"
+              aria-label="Search students by name, email, or section"
+              placeholder="Search name, email, or section"
+              value={studentsSearch}
+              onChange={(event) => setStudentsSearch(event.target.value)}
+              className="min-h-[44px]"
+              style={{
+                width: 'min(100%, 340px)',
+                minHeight: '44px',
+                boxSizing: 'border-box',
+                padding: '10px 14px',
+                border: '1.5px solid #cbd5e1',
+                borderRadius: '10px',
+                background: '#ffffff',
+                color: '#1e293b',
+                fontSize: '14px',
+              }}
+            />
+          </div>
+
+          {studentsError && (
+            <p role="alert" style={{ background: '#fee2e2', color: '#991b1b', padding: '10px 12px', borderRadius: '9px', fontSize: '12px', fontWeight: '700' }}>
+              {studentsError}
+            </p>
+          )}
+
+          <div className="w-full overflow-x-auto admin-students-table-wrap" style={{ width: '100%', overflowX: 'auto', background: '#ffffff', border: '1.5px solid #cbd5e1', borderRadius: '12px' }}>
+            <table style={{ width: '100%', minWidth: '700px', borderCollapse: 'collapse', textAlign: 'left', fontSize: '13px', color: '#1e293b' }}>
+              <thead>
+                <tr style={{ color: '#64748b', background: '#edf3f7', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                  {['Name', 'Email', 'Section / Student ID', 'Readiness Points / Drills', 'Current SOS Status'].map((heading) => (
+                    <th key={heading} style={{ padding: '12px 14px', borderBottom: '1.5px solid #cbd5e1', whiteSpace: 'nowrap' }}>{heading}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {studentsLoading ? (
+                  <tr><td colSpan="5" style={{ padding: '22px 14px', textAlign: 'center', color: '#64748b' }}>Loading registered students...</td></tr>
+                ) : filteredStudents.length === 0 ? (
+                  <tr><td colSpan="5" style={{ padding: '22px 14px', textAlign: 'center', color: '#64748b' }}>
+                    {studentsSearch ? 'No students match your search.' : 'No registered students found.'}
+                  </td></tr>
+                ) : filteredStudents.map((student) => {
+                  const statusStyle = student.sosStatus === 'Need Help'
+                    ? { background: '#fee2e2', color: '#b91c1c' }
+                    : student.sosStatus === 'Safe'
+                      ? { background: '#def2e5', color: '#1b644d' }
+                      : { background: '#fef5dc', color: '#8a6518' };
+                  return (
+                    <tr key={student._id} style={{ background: '#ffffff' }}>
+                      <td style={{ padding: '12px 14px', borderBottom: '1px solid #e2e8f0', fontWeight: '700', whiteSpace: 'nowrap' }}>{student.fullName}</td>
+                      <td style={{ padding: '12px 14px', borderBottom: '1px solid #e2e8f0' }}>{student.email}</td>
+                      <td style={{ padding: '12px 14px', borderBottom: '1px solid #e2e8f0' }}>{student.roleField || '—'}</td>
+                      <td style={{ padding: '12px 14px', borderBottom: '1px solid #e2e8f0', whiteSpace: 'nowrap' }}>
+                        {student.totalScore || 0} pts / {student.quizzesCompleted || 0} drills
+                      </td>
+                      <td style={{ padding: '12px 14px', borderBottom: '1px solid #e2e8f0' }}>
+                        <span style={{ ...statusStyle, display: 'inline-block', padding: '5px 10px', borderRadius: '999px', fontSize: '11px', fontWeight: '800', whiteSpace: 'nowrap' }}>
+                          {student.sosStatus || 'Unreported'}
+                        </span>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         </section>
 
         {/* Priority Banner */}
