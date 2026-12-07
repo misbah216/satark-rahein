@@ -392,79 +392,6 @@ body {
   margin-bottom: 40px;
 }
 
-.evacuation-map-shortcut {
-  display: flex;
-  width: 100%;
-  box-sizing: border-box;
-  align-items: center;
-  gap: 16px;
-  margin: 0 0 28px;
-  padding: 18px 22px;
-  border: 2px solid #6EADBC;
-  border-radius: 18px;
-  background: #d7edf2;
-  color: #1e293b;
-  font: inherit;
-  text-align: left;
-  box-shadow: 0 8px 22px -6px rgba(0, 0, 0, 0.25);
-  cursor: pointer;
-  transition: transform 0.18s ease, box-shadow 0.18s ease;
-}
-
-.evacuation-map-shortcut:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 12px 26px -6px rgba(0, 0, 0, 0.32);
-}
-
-.evacuation-map-shortcut:focus-visible {
-  outline: 3px solid #F1F7D4;
-  outline-offset: 3px;
-}
-
-.evacuation-map-shortcut__icon {
-  display: grid;
-  width: 46px;
-  height: 46px;
-  flex: 0 0 46px;
-  place-items: center;
-  border: 1.5px solid rgba(37, 93, 105, 0.2);
-  border-radius: 13px;
-  background: #f8fafc;
-  font-size: 24px;
-}
-
-.evacuation-map-shortcut__copy {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 3px;
-}
-
-.evacuation-map-shortcut__copy strong {
-  color: #1e293b;
-  font-size: 16px;
-  font-weight: 850;
-}
-
-.evacuation-map-shortcut__copy small {
-  color: #475569;
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.evacuation-map-shortcut__cta {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 8px 13px;
-  border-radius: 9px;
-  background: #255d69;
-  color: #ffffff;
-  font-size: 12px;
-  font-weight: 800;
-  white-space: nowrap;
-}
-
 @media (max-width: 767px) {
   .home {
     padding: 20px 14px 104px;
@@ -514,17 +441,6 @@ body {
 
   .light-snapshot-panel {
     padding: 20px;
-  }
-
-  .evacuation-map-shortcut {
-    display: grid;
-    grid-template-columns: 46px minmax(0, 1fr);
-  }
-
-  .evacuation-map-shortcut__cta {
-    grid-column: 1 / -1;
-    justify-content: center;
-    min-height: 44px;
   }
 
   .light-pastel-card {
@@ -615,20 +531,6 @@ body {
     grid-column: 3;
     grid-row: 2;
     text-align: right;
-  }
-
-  .evacuation-map-shortcut {
-    gap: 11px;
-    padding: 14px;
-  }
-
-  .evacuation-map-shortcut__copy strong {
-    font-size: 14px;
-  }
-
-  .evacuation-map-shortcut__cta {
-    padding: 8px 10px;
-    font-size: 11px;
   }
 
   .light-pastel-card {
@@ -962,105 +864,4 @@ body {
   margin: 10px 0 0;
   background: rgba(215, 237, 242, 0.75);
   color: #255d69;
-}
-
-.go-bag-shortcut {
-  display: grid;
-  grid-template-columns: 58px minmax(0, 1fr) max-content;
-  align-items: center;
-  gap: 16px;
-  margin: 0 0 30px;
-  padding: 18px 22px;
-  border: 2px solid #e8c973;
-  border-radius: 18px;
-  background: #fef5dc;
-  color: #1e293b;
-  box-shadow: 0 10px 24px -8px rgba(0, 0, 0, 0.26);
-}
-
-.go-bag-shortcut__icon {
-  display: grid;
-  width: 54px;
-  height: 54px;
-  place-items: center;
-  border: 1.5px solid #e8c973;
-  border-radius: 16px;
-  background: #fffdf7;
-  font-size: 29px;
-}
-
-.go-bag-shortcut__copy > span {
-  color: #8a6518;
-  font-size: 10px;
-  font-weight: 850;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.go-bag-shortcut__copy h2 {
-  margin: 3px 0;
-  color: #1e293b;
-  font-size: 19px;
-}
-
-.go-bag-shortcut__copy p {
-  margin: 0;
-  color: #475569;
-  font-size: 12px;
-}
-
-.go-bag-shortcut > button {
-  min-height: 44px;
-  padding: 10px 15px;
-  border: 1.5px solid #255d69;
-  border-radius: 10px;
-  background: #255d69;
-  color: #ffffff;
-  font: inherit;
-  font-size: 12px;
-  font-weight: 850;
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.go-bag-shortcut > button:hover {
-  background: #1e293b;
-  border-color: #1e293b;
-}
-
-.go-bag-loading {
-  position: fixed;
-  inset: 0;
-  z-index: 9998;
-  display: grid;
-  place-items: center;
-  padding: 20px;
-  background: rgba(15, 23, 42, 0.92);
-  color: #f8fafc;
-  font-size: 14px;
-  font-weight: 800;
-}
-
-@media (max-width: 700px) {
-  .go-bag-shortcut {
-    grid-template-columns: 48px minmax(0, 1fr);
-    gap: 12px;
-    padding: 15px;
-  }
-
-  .go-bag-shortcut__icon {
-    width: 46px;
-    height: 46px;
-    border-radius: 13px;
-    font-size: 25px;
-  }
-
-  .go-bag-shortcut__copy h2 {
-    font-size: 16px;
-  }
-
-  .go-bag-shortcut > button {
-    grid-column: 1 / -1;
-    width: 100%;
-  }
 }

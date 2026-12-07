@@ -1,10 +1,8 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getCurrentUser, getActiveBroadcast, getMySafetyCheckIn, submitSafetyCheckIn, getLeaderboard } from '../api.js';
 import SafetyCertificateModal from '../components/SafetyCertificateModal.jsx';
 import './Dashboard.css';
-
-const GoBag3DModal = lazy(() => import('../components/GoBag3DModal.jsx'));
 
 // Light pastel boxes with dark text:
 const MODULES = [
@@ -86,7 +84,6 @@ export default function Dashboard() {
   const [user, setUser] = useState(initialUser);
   const [broadcast, setBroadcast] = useState(null);
   const [showCertModal, setShowCertModal] = useState(false);
-  const [showGoBagModal, setShowGoBagModal] = useState(false);
   const [safetyCheckIn, setSafetyCheckIn] = useState(null);
   const [safetyLocation, setSafetyLocation] = useState('Open Football Assembly Ground');
   const [safetyNote, setSafetyNote] = useState('');
@@ -471,29 +468,6 @@ export default function Dashboard() {
         </div>
       </section>
 
-      <button className="evacuation-map-shortcut" type="button" onClick={() => navigate('/drills')}>
-        <span className="evacuation-map-shortcut__icon" aria-hidden="true">🗺️</span>
-        <span className="evacuation-map-shortcut__copy">
-          <strong>View Campus Evacuation Map</strong>
-          <small>Explore floor plans, exits, and scenario routes</small>
-        </span>
-        <span className="evacuation-map-shortcut__cta">Open map <span aria-hidden="true">→</span></span>
-      </button>
-
-      {user?.role === 'student' && (
-        <section className="go-bag-shortcut">
-          <span className="go-bag-shortcut__icon" aria-hidden="true">🎒</span>
-          <div className="go-bag-shortcut__copy">
-            <span>72-hour emergency preparation</span>
-            <h2>3D Emergency Go-Bag Builder</h2>
-            <p>Pack a 72-hour NDMA survival kit under 5.0 kg in 3D.</p>
-          </div>
-          <button type="button" onClick={() => setShowGoBagModal(true)}>
-            Launch 3D Builder <span aria-hidden="true">→</span>
-          </button>
-        </section>
-      )}
-
       {/* 2x2 Glowing Light Cards Grid */}
       <section className="home__grid">
         {MODULES.map((m) => (
@@ -634,15 +608,6 @@ export default function Dashboard() {
       )}
 
       {showCertModal && <SafetyCertificateModal user={user} onClose={() => setShowCertModal(false)} />}
-      {showGoBagModal && (
-        <Suspense fallback={<div className="go-bag-loading" role="status">Preparing the interactive 3D builder…</div>}>
-          <GoBag3DModal
-            user={user}
-            onClose={() => setShowGoBagModal(false)}
-            onUserUpdate={setUser}
-          />
-        </Suspense>
-      )}
     </div>
   );
 }
